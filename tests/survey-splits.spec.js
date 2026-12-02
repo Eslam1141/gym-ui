@@ -48,6 +48,11 @@ async function finish(page) {
   await page.getByRole("button", { name: "Skip" }).click();
   await expect(title(page)).toHaveText("You're all set", T);
 }
+// men training at home on 3+ days pick a home program; these tests keep the generated split
+async function pickSplit(page) {
+  await expect(title(page)).toHaveText("Which home program?", T);
+  await opt(page, "A split built for my setup").click();
+}
 const choice = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("gym_split")));
 
 test("home with equipment: tools step, then days + home + tools set the split", async ({ browser }) => {
@@ -60,6 +65,7 @@ test("home with equipment: tools step, then days + home + tools set the split", 
   await page.getByRole("checkbox", { name: "Pull-up bar" }).click();
   await expect(page.getByRole("checkbox", { name: "Dumbbells" })).toHaveAttribute("aria-checked", "true");
   await page.click("#survey .svy-next");
+  await pickSplit(page);
   await finish(page);
   await expect(page.locator("#survey .svy-sum-val")).toHaveText("4-day split · Home");
   const c = await choice(page);
@@ -80,6 +86,7 @@ test("home, no tools picked: bodyweight only", async ({ browser }) => {
   await toEquipment(page, 3, "Home, with some equipment");
   await expect(title(page)).toHaveText("What do you have at home?", T);
   await page.click("#survey .svy-next");
+  await pickSplit(page);
   await finish(page);
   expect(await choice(page)).toEqual({ days: 3, where: "home", tools: [] });
   await context.close();
@@ -89,6 +96,7 @@ test("gym and no equipment skip the tools step", async ({ browser }) => {
   for (const [label, where] of [["Gym", "gym"], ["No equipment", "home"]]) {
     const { context, page } = await start(browser);
     await toEquipment(page, 5, label);
+    if (where === "home") await pickSplit(page);
     await expect(title(page)).toHaveText("How active is your day?", T);
     await finish(page);
     const c = await choice(page);
@@ -113,7 +121,7 @@ test("back from tools and switching to Gym drops the step and the tools", async 
   await toEquipment(page, 4, "Home, with some equipment");
   await page.getByRole("checkbox", { name: "Kettlebell" }).click();
   await page.click("#survey .svy-next");
-  await expect(title(page)).toHaveText("How active is your day?", T);
+  await expect(title(page)).toHaveText("Which home program?", T);
   await page.click("#survey .svy-back");
   await expect(title(page)).toHaveText("What do you have at home?", T);
   await expect(page.getByRole("checkbox", { name: "Kettlebell" })).toHaveAttribute("aria-checked", "true");

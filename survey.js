@@ -90,6 +90,12 @@
     tool_pullup_bar: ["Pull-up bar", "بار عقلة"],
     tool_kettlebell: ["Kettlebell", "كيتل بيل"],
     tool_jump_rope: ["Jump rope", "حبل قفز"],
+    // men's home program (only for men training at home on 3+ days)
+    qHomeProg: ["Which home program?", "أي برنامج منزلي تفضّل؟"],
+    whyHomeProg: ["Military calisthenics is a fixed 3-day bodyweight program (Push, Legs, Pull) that uses a band and a sturdy table.",
+      "الكاليستنكس العسكري برنامج ثابت 3 أيام بوزن الجسم (دفع، أرجل، سحب) ويستخدم حزام مقاومة وطاولة ثابتة."],
+    hp_split: ["A split built for my setup", "تقسيمة مبنية على تجهيزاتي"],
+    hp_military: ["Military calisthenics", "كاليستنكس عسكري"],
     // activity
     qAct: ["How active is your day?", "ما مدى نشاطك اليومي؟"],
     whyAct: ["Outside the gym. Adjusts your calories.", "خارج الجيم. يعدّل سعراتك."],
@@ -215,6 +221,11 @@
       list.splice(list.indexOf(list.filter(function (x) { return x.key === "equipment"; })[0]) + 1, 0,
         { key: "tools", kind: "form", q: "qTools", why: "whyTools" });
     }
+    // Men training at home choose between the generated split and Military calisthenics.
+    if (homeProgramAsked()) {
+      var after = list.filter(function (x) { return x.key === "tools"; })[0] || list.filter(function (x) { return x.key === "equipment"; })[0];
+      list.splice(list.indexOf(after) + 1, 0, choice("homeProgram", "qHomeProg", "whyHomeProg", "homeProgram", ["split", "military"], "hp_"));
+    }
     list.push({ key: "inbody", kind: "form", q: "qIb", why: "whyIb" });
     return list;
   }
@@ -225,6 +236,12 @@
     { k: "visceralFatLevel", label: "ibVisc", unit: "level", min: 1, max: 30, int: true },
     { k: "bmrKcal", label: "ibBmr", unit: "kcal", min: 500, max: 5000, int: true }
   ];
+  // 2 days stays Classic, which for men at home is already Military calisthenics, so it is not asked then.
+  function homeProgramAsked() {
+    var a = state && state.a;
+    return !!(a && a.sex === "male" && (a.equipment === "home_minimal" || a.equipment === "bodyweight")
+      && a.trainingDaysPerWeek >= 3 && window.GymSplits && GymSplits.applyChoice);
+  }
   // The home tools the split generator knows ("none" means no tools, so it is not a choice here).
   function homeTools() {
     var all = window.GymSplits && GymSplits.HOME_TOOLS;
@@ -399,6 +416,7 @@
 
   function go(delta) {
     if (state.a.equipment !== "home_minimal") delete state.a.homeTools;
+    if (!homeProgramAsked()) delete state.a.homeProgram;
     STEPS = steps();
     state.step = Math.max(0, state.step + delta);
     saveDraft();
@@ -598,6 +616,7 @@
   }
 
   function styleFor(eq) { return eq === "full_gym" ? "gym" : "cal"; }
+  function military(a) { return state && state.a.homeProgram === "military" && a.sex === "male" && styleFor(a.equipment) === "cal"; }
 
   // Starter plan + coach form, so both are ready before the user leaves.
   // The optional InBody numbers are not in the PUT (gym-be's survey record doesn't hold them), but they
@@ -605,14 +624,15 @@
   // They are covered by the same onboarding consent as every other answer (the consent step comes first,
   // privacy policy 3.13 names them), and "Withdraw" clears them from the form like the rest.
   // Returns the generated split ({days: [day, ...], ...}) or null (2 days = Classic, or splits.js missing).
-  // homeTools are not in the PUT; the split choice stores them on this device.
+  // homeTools and homeProgram are not in the PUT; the split choice stores them on this device.
+  // Military calisthenics is the men's in-house program: no generated split (days 0), home remembered.
   function applyLocally(a, inbody) {
     var split = null;
     try { if (window.GymSetPlan) GymSetPlan(a.sex, styleFor(a.equipment)); } catch (e) {}
     try {
       if (window.GymSplits && GymSplits.applyChoice) {
         split = GymSplits.applyChoice({
-          days: a.trainingDaysPerWeek,
+          days: military(a) ? 0 : a.trainingDaysPerWeek,
           where: a.equipment === "full_gym" ? "gym" : "home",
           tools: a.equipment === "home_minimal" ? (state.a.homeTools || []) : []
         }) || null;
@@ -625,7 +645,7 @@
   function renderDone(a, split) {
     card.innerHTML = "";
     view = "done";
-    var styleLabel = s(styleFor(a.equipment) === "gym" ? "styleGym" : "styleHome");
+    var styleLabel = s(military(a) ? "hp_military" : styleFor(a.equipment) === "gym" ? "styleGym" : "styleHome");
     card.appendChild(h("div", { class: "svy-body svy-in svy-done", style: "--svy-dir:1" },
       h("div", { class: "svy-check", "aria-hidden": "true" }),
       h("h2", { class: "svy-q", id: "svyQ" }, s("doneTitle")),
@@ -637,7 +657,7 @@
           : s("sex_" + a.sex) + " · " + styleLabel),
         h("span", { class: "svy-sum-meta" }, split
           ? s("goal_" + a.goal) + " · " + s("sex_" + a.sex)
-          : s("goal_" + a.goal) + " · " + s("daysN", { n: a.trainingDaysPerWeek }))),
+          : s("goal_" + a.goal) + " · " + s("daysN", { n: military(a) ? 3 : a.trainingDaysPerWeek }))),
       h("button", { type: "button", class: "svy-next", on: { click: function () {
         close();
         if (window.GymUI && GymUI.navigate) GymUI.navigate("coach");
