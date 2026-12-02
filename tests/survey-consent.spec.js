@@ -90,6 +90,7 @@ test("consent comes first: nothing is sent until Agree, the PUT only after a suc
   expect(put).not.toHaveProperty("allergies");
   expect(put).not.toHaveProperty("ramadan");
   expect(put.dietPreference).toBe("balanced");
+  expect(put.dietPreferences).toEqual(["balanced"]);
   expect(put.age).toBe(30);
   await context.close();
 });
@@ -124,6 +125,52 @@ test("the survey has no allergies field, no Ramadan question and no Halal chip",
   await expect(page.locator("#survey #svyAll")).toHaveCount(0);
   await expect(page.locator("#survey .svy-chip")).toHaveCount(7);
   await expect(page.locator("#survey")).not.toContainText(/halal|allerg|ramadan/i);
+  await context.close();
+});
+
+test("diet: more than one style can be picked, and all of them reach gym-be and the coach form", async ({ browser }) => {
+  const b = backend({ consents: [CONSENT] });
+  const { context, page } = await open(browser, b);
+  await expect(page.locator("#survey #svyQ")).toHaveText("What's your main goal?", T);
+  await page.evaluate(() => localStorage.setItem("gym_survey_draft", JSON.stringify({ step: 8, a: { dietPreference: "balanced" } })));
+  await page.reload();
+  await expect(page.locator("#survey #svyQ")).toHaveText("How do you like to eat?", T);
+  await expect(page.locator("#survey")).toContainText("Pick all that apply.");
+  const chip = (name) => page.locator("#survey .svy-chip", { hasText: new RegExp("^" + name + "$") });
+  await expect(chip("Balanced")).toHaveAttribute("aria-checked", "true");
+  await chip("Vegetarian").click();
+  await chip("High protein").click();
+  await expect(chip("Balanced")).toHaveAttribute("aria-checked", "false"); // a specific diet replaces Balanced
+  await expect(chip("Vegetarian")).toHaveAttribute("aria-checked", "true");
+  await expect(chip("High protein")).toHaveAttribute("aria-checked", "true");
+  const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("gym_survey_draft")).a);
+  expect(draft.dietPreferences).toEqual(["vegetarian", "high_protein"]);
+  expect(draft.dietPreference).toBe("vegetarian");
+  await chip("Balanced").click(); // Balanced clears the rest
+  await expect(chip("Vegetarian")).toHaveAttribute("aria-checked", "false");
+  await chip("Balanced").click(); // unticking the last one falls back to Balanced
+  await expect(chip("Balanced")).toHaveAttribute("aria-checked", "true");
+  await chip("Keto").click();
+  await chip("Low carb").click();
+  await page.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem("gym_survey_draft"));
+    Object.assign(d.a, { goal: "lose_fat", sex: "male", age: 30, heightCm: 178, weightKg: 80, experience: "under_1y",
+      trainingDaysPerWeek: 4, equipment: "full_gym", activityLevel: "light" });
+    localStorage.setItem("gym_survey_draft", JSON.stringify(d));
+  });
+  await page.reload();
+  await expect(page.locator("#survey #svyQ")).toHaveText("How do you like to eat?", T);
+  await expect(chip("Keto")).toHaveAttribute("aria-checked", "true");
+  await expect(chip("Low carb")).toHaveAttribute("aria-checked", "true");
+  await page.click("#survey .svy-next");
+  await page.getByRole("button", { name: "Skip" }).click();
+  await expect(page.locator("#survey .svy-check")).toBeVisible(T);
+  const put = b.log.find((r) => r.m === "PUT").body;
+  expect(put.dietPreference).toBe("keto");
+  expect(put.dietPreferences).toEqual(["keto", "low_carb"]);
+  const form = await page.evaluate(() => JSON.parse(localStorage.getItem("gym_coach_form_draft")));
+  expect(form.dietPreferences).toEqual(["keto", "low_carb"]);
+  expect(form.dietPreference).toBe("keto");
   await context.close();
 });
 

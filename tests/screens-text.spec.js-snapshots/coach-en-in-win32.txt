@@ -50,6 +50,7 @@ Vegetarian
 Vegan
 Halal
 Low carb
+Pick all that apply
 Allergies
 Foods to avoid
 InBody / DEXA (optional)

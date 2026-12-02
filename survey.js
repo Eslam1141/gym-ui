@@ -101,6 +101,7 @@
     // diet
     qDiet: ["How do you like to eat?", "كيف تحب أن تأكل؟"],
     whyDiet: ["Shapes the meals Etqadem Coach suggests.", "يشكّل الوجبات التي يقترحها المدرّب اتقدم."],
+    dietPickAll: ["Pick all that apply.", "اختر كل ما ينطبق عليك."],
     diet_balanced: ["Balanced", "متوازن"],
     diet_high_protein: ["High protein", "بروتين عالٍ"],
     diet_low_carb: ["Low carb", "قليل الكربوهيدرات"],
@@ -231,6 +232,16 @@
     return Array.isArray(all) ? all.filter(function (k) { return k !== "none"; }) : [];
   }
   var DIETS = ["balanced", "high_protein", "low_carb", "keto", "mediterranean", "vegetarian", "vegan"];
+  // The picked diets, in tap order. More than one is allowed (e.g. vegetarian + high protein);
+  // "balanced" is the "nothing special" choice, so it never sits next to another diet.
+  // Reads an older draft's single dietPreference too.
+  function dietsOf(a) {
+    var src = Array.isArray(a.dietPreferences) ? a.dietPreferences : [a.dietPreference];
+    var out = [];
+    src.forEach(function (d) { if (DIETS.indexOf(d) !== -1 && out.indexOf(d) === -1) out.push(d); });
+    if (out.length > 1) out = out.filter(function (d) { return d !== "balanced"; });
+    return out.length ? out : ["balanced"];
+  }
 
   // ---------------- state ----------------
   var root = null;      // #survey
@@ -248,7 +259,7 @@
       var d = JSON.parse(lsGet(DRAFT_KEY));
       if (d && typeof d === "object" && d.a) return d;
     } catch (e) {}
-    return { step: 0, a: { dietPreference: "balanced" } };
+    return { step: 0, a: { dietPreference: "balanced", dietPreferences: ["balanced"] } };
   }
   function saveDraft() { lsSet(DRAFT_KEY, JSON.stringify(state)); }
 
@@ -498,23 +509,36 @@
       form.appendChild(tchips);
       check = function () { state.a.homeTools = picked.slice(); return ""; };
     } else if (st.key === "diet") {
-      var chips = h("div", { class: "svy-chips", role: "radiogroup", "aria-labelledby": "svyQ" });
+      var diets = dietsOf(state.a);
+      var chips = h("div", { class: "svy-chips", role: "group", "aria-labelledby": "svyQ", "aria-describedby": "svyDietHint" });
+      var paint = function () {
+        chips.querySelectorAll(".svy-chip").forEach(function (b) {
+          var on = diets.indexOf(b.getAttribute("data-diet")) !== -1;
+          b.classList.toggle("on", on);
+          b.setAttribute("aria-checked", on ? "true" : "false");
+        });
+      };
+      var keep = function () {
+        state.a.dietPreferences = diets.slice();
+        state.a.dietPreference = diets[0];
+      };
       DIETS.forEach(function (d) {
-        var on = (DIETS.indexOf(state.a.dietPreference) === -1 ? "balanced" : state.a.dietPreference) === d;
-        chips.appendChild(h("button", { type: "button", class: "svy-chip" + (on ? " on" : ""), role: "radio", "aria-checked": on ? "true" : "false",
-          on: { click: function (e) {
-            state.a.dietPreference = d;
-            chips.querySelectorAll(".svy-chip").forEach(function (b) { b.classList.remove("on"); b.setAttribute("aria-checked", "false"); });
-            e.currentTarget.classList.add("on");
-            e.currentTarget.setAttribute("aria-checked", "true");
+        chips.appendChild(h("button", { type: "button", class: "svy-chip", role: "checkbox", "aria-checked": "false", "data-diet": d,
+          on: { click: function () {
+            var i = diets.indexOf(d);
+            if (i !== -1) diets.splice(i, 1);
+            else if (d === "balanced") diets = ["balanced"];
+            else diets = diets.filter(function (x) { return x !== "balanced"; }).concat(d);
+            if (!diets.length) diets = ["balanced"];
+            paint();
+            keep();
             saveDraft();
           } } }, s("diet_" + d)));
       });
+      paint();
+      form.appendChild(h("p", { class: "svy-why", id: "svyDietHint" }, s("dietPickAll")));
       form.appendChild(chips);
-      check = function () {
-        if (DIETS.indexOf(state.a.dietPreference) === -1) state.a.dietPreference = "balanced";
-        return "";
-      };
+      check = function () { diets = dietsOf({ dietPreferences: diets }); keep(); return ""; };
     }
     form.appendChild(err);
     form.appendChild(h("button", { type: "submit", class: "svy-next" }, s("next")));
@@ -542,7 +566,7 @@
     return {
       goal: a.goal, sex: a.sex, age: a.age, heightCm: a.heightCm, weightKg: a.weightKg,
       experience: a.experience, trainingDaysPerWeek: a.trainingDaysPerWeek, equipment: a.equipment,
-      activityLevel: a.activityLevel, dietPreference: DIETS.indexOf(a.dietPreference) === -1 ? "balanced" : a.dietPreference
+      activityLevel: a.activityLevel, dietPreference: dietsOf(a)[0], dietPreferences: dietsOf(a)
     };
   }
 
