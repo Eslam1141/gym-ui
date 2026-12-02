@@ -1179,6 +1179,7 @@
     wlGrpFem: ["Women's plan", "خطة النساء"],
     wlGrpCalM: ["Men's calisthenics", "كاليستنكس الرجال"],
     wlGrpCalF: ["Women's calisthenics", "كاليستنكس النساء"],
+    wlGrpPilatesF: ["Women's Pilates", "بيلاتس النساء"],
     wlMark: ["Mark complete", "تسجيل كمكتمل"],
     wlRemove: ["Remove completion", "إزالة الإكمال"],
     wlRemoveId: ["Remove {d}", "إزالة {d}"],
@@ -1205,7 +1206,8 @@
     ["wlGrpLegacy", ["m_upperA", "m_lowerA", "m_upperB", "m_lowerB"]],
     ["wlGrpFem", ["f_lowerA", "f_upperA", "f_lowerB", "f_upperB"]],
     ["wlGrpCalM", ["mc_push", "mc_legs", "mc_pull"]],
-    ["wlGrpCalF", ["fc_push", "fc_legs", "fc_pull"]]
+    ["wlGrpCalF", ["fc_push", "fc_legs", "fc_pull"]],
+    ["wlGrpPilatesF", ["fp_core", "fp_lower", "fp_full"]]
   ];
   var WL_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
   var WL_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;

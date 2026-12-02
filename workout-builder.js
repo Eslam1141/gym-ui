@@ -1,7 +1,7 @@
 /* workout-builder.js — the "Build Your Own Plan" screen.
  *
  * Reads the `shape`, `shape2` and `tier` tags on every exercise across
- * DAYS_PREVIEW, DAYS_MALE, DAYS_FEMALE, DAYS_MALE_CAL and DAYS_FEMALE_CAL
+ * DAYS_PREVIEW, DAYS_MALE, DAYS_FEMALE, DAYS_MALE_CAL, DAYS_FEMALE_CAL and DAYS_FEMALE_PILATES
  * (top-level `const`s declared in app.js, which loads first and non-deferred)
  * plus the MUSCLE_SHAPES catalog, and lets the user tap (or, on desktop,
  * drag) exercises into days while enforcing one exercise per muscle "shape"
@@ -101,7 +101,7 @@
   function buildExerciseIndex() {
     var byName = {};
     var order = [];
-    [DAYS_PREVIEW, DAYS_MALE, LEGACY_MALE_DAYS, DAYS_FEMALE, DAYS_MALE_CAL, DAYS_FEMALE_CAL, DAYS_EXTRA].forEach(function (set) {
+    [DAYS_PREVIEW, DAYS_MALE, LEGACY_MALE_DAYS, DAYS_FEMALE, DAYS_MALE_CAL, DAYS_FEMALE_CAL, DAYS_FEMALE_PILATES, DAYS_EXTRA].forEach(function (set) {
       set.forEach(function (day) {
         day.exercises.forEach(function (ex) {
           // from the library only the optional gym moves (gu_) are offered
