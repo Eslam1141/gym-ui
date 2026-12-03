@@ -1,7 +1,7 @@
 const { test, expect } = require("@playwright/test");
 const path = require("path");
 const fs = require("fs");
-const { openApp } = require("./helpers");
+const { openApp, pickSurveyLang } = require("./helpers");
 
 // First-run survey consent (lawyer review 2026-10-22): consent before any
 // PUT, "Not now" sends nothing, 403 consent_required asks again, and Withdraw
@@ -55,7 +55,10 @@ async function open(browser, b, opts) {
   opts = opts || {};
   // the screen tours (tour.js) would sit on top of the Plan and More screens
   const ls = Object.assign({ gym_tours_seen: { plan: 2, coach: 2, food: 2, more: 2, watch: 1, watchOff: 1, bubble: 1 } }, opts.ls);
-  return openApp(browser, Object.assign({ signedIn: true, setup: b.setup }, opts, { ls }));
+  const app = await openApp(browser, Object.assign({ signedIn: true, setup: b.setup }, opts, { ls }));
+  // When the survey opens, its first screen is the language step: pick the test's language.
+  if (b.onboardingCompleted === false && !ls.gym_survey_dismissed) await pickSurveyLang(app.page, opts.lang || "en");
+  return app;
 }
 async function answerAll(page, inbody) {
   const tap = (name) => page.locator("#survey .svy-opt", { hasText: name }).first().click();
@@ -118,7 +121,7 @@ test("the survey has no allergies field, no Ramadan question and no Halal chip",
   const b = backend({ consents: [CONSENT] });
   const { context, page } = await open(browser, b);
   await expect(page.locator("#survey #svyQ")).toHaveText("What's your main goal?", T);
-  await page.evaluate(() => localStorage.setItem("gym_survey_draft", JSON.stringify({ step: 8, a: { dietPreference: "halal" } })));
+  await page.evaluate(() => localStorage.setItem("gym_survey_draft", JSON.stringify({ step: 8, langPicked: true, a: { dietPreference: "halal" } })));
   await page.reload();
   await expect(page.locator("#survey #svyQ")).toHaveText("How do you like to eat?", T);
   await expect(page.locator("#survey #svyAll")).toHaveCount(0);
