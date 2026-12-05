@@ -2946,8 +2946,10 @@ function toggleTheme(){
   renderThemePrefs();
 }
 function toggleLang(){ applyLang(activeLang === "ar" ? "en" : "ar", true); }
+// setLang: an explicit pick (the survey's language step). Stored in gym_lang, which sync.js mirrors to the account.
+function setLang(lang){ applyLang(lang === "ar" ? "ar" : "en", true); }
 // Shared by the floating pill (signed out) and the avatar menu (header.js, signed in).
-window.GymPrefs = { toggleTheme, toggleLang };
+window.GymPrefs = { toggleTheme, toggleLang, setLang };
 document.getElementById("themeBtn").onclick = toggleTheme;
 document.getElementById("langBtn").onclick = toggleLang;
 

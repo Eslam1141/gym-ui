@@ -1,6 +1,11 @@
 /* survey.js — first-run survey for signed-in users (#survey).
  *
  * Opens once per account, when GET /me says onboardingCompleted:false.
+ * The very first screen asks for the language (English or العربية): the pick
+ * goes through GymPrefs.setLang (app.js), so the rest of the survey and the
+ * whole app switch at once (RTL for Arabic), and gym_lang is synced to the
+ * account like the top-bar toggle. The consent screen and the questions that
+ * follow are then shown in that language.
  * Step 0 is a consent screen (lawyer review 2026-10-22): "Agree and continue"
  * records POST /me/consents {type:"onboarding"}; nothing is sent to the
  * server before that, and "Not now" sends nothing at all (the default
@@ -32,6 +37,9 @@
   var HINT_KEY = "etq_guest_hint_closed"; // sessionStorage: guest hint closed
 
   var STR = {
+    // language step (first screen)
+    qLang: ["Choose your language", "اختر لغتك"],
+    whyLang: ["You can change it any time from the top bar.", "تقدر تغيّرها في أي وقت من الشريط العلوي."],
     later: ["Not now", "ليس الآن"],
     back: ["Back", "رجوع"],
     next: ["Next", "التالي"],
@@ -250,7 +258,7 @@
   var STEPS = [];
   var opening = false;
   var lastFocus = null;
-  var view = "";        // "check" | "consent" | "q" | "save" | "done": what the card shows now
+  var view = "";        // "lang" | "check" | "consent" | "q" | "save" | "done": what the card shows now
   var consented = false; // an active onboarding consent for CONSENT_VERSION (this session's cache)
   var redoConsent = null; // set when the PUT asked for the consent again: what to run after it
 
@@ -281,10 +289,12 @@
     opening = false;
   }
 
-  // Step 0: unless the account already has the consent, ask for it before
+  // First the language (once per survey run: the draft remembers the pick).
+  // Then step 0: unless the account already has the consent, ask for it before
   // the first question. A failed lookup shows the consent screen (the POST
   // is what really records it).
   function begin() {
+    if (!state.langPicked) { renderLang(0); return; }
     if (consented) { render(0); return; }
     view = "check";
     card.innerHTML = "";
@@ -294,8 +304,67 @@
     lookupConsent().then(function (yes) {
       if (!isOpen() || view !== "check") return;
       consented = yes;
-      if (yes) render(0); else renderConsent(function () { render(1); });
+      if (yes) render(0); else renderConsent(function () { render(1); }, true);
     });
+  }
+
+  // ---------------- language step ----------------
+  var LANGS = [
+    { code: "en", label: "English", dir: "ltr" },
+    { code: "ar", label: "العربية", dir: "rtl" }
+  ];
+  function setLang(code) {
+    if (window.GymPrefs && typeof GymPrefs.setLang === "function") { GymPrefs.setLang(code); return; }
+    // app.js not loaded (should not happen): switch the page and keep the pick.
+    lsSet("gym_lang", code);
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
+  }
+  // The title is shown in both languages, so someone who can't read the
+  // current one still knows what the screen asks.
+  function renderLang(dir) {
+    view = "lang";
+    card.innerHTML = "";
+    var cur = lang();
+    var other = cur === "ar" ? 0 : 1;
+    var picked = lsGet("gym_lang");
+    var top = h("div", { class: "svy-top" },
+      h("button", { type: "button", class: "svy-icon svy-back", "aria-label": s("back"), hidden: true }),
+      h("span", { class: "svy-top-gap" }),
+      h("button", { type: "button", class: "svy-later", on: { click: later } }, s("later")));
+    var wrap = h("div", { class: "svy-opts svy-langs", role: "radiogroup", "aria-labelledby": "svyQ" });
+    LANGS.forEach(function (l) {
+      var on = picked === l.code;
+      wrap.appendChild(h("button", {
+        type: "button", class: "svy-opt svy-lang-opt" + (on ? " on" : ""), role: "radio", "aria-checked": on ? "true" : "false",
+        "data-lang-code": l.code,
+        on: { click: function (e) {
+          wrap.querySelectorAll(".svy-opt").forEach(function (b) { b.classList.remove("on"); b.setAttribute("aria-checked", "false"); });
+          e.currentTarget.classList.add("on");
+          e.currentTarget.setAttribute("aria-checked", "true");
+          state.langPicked = true;
+          saveDraft();
+          setLang(l.code);
+          // short beat so the tap registers visually before moving on
+          setTimeout(function () { if (view === "lang") begin(); }, 180);
+        } }
+      }, h("span", { class: "svy-opt-label", lang: l.code, dir: l.dir }, l.label)));
+    });
+    var body = h("div", { class: "svy-body" + (dir ? " svy-in" : ""), style: "--svy-dir:" + (dir || 1) },
+      h("h2", { class: "svy-q", id: "svyQ" }, s("qLang")),
+      h("p", { class: "svy-q-alt", lang: other ? "ar" : "en", dir: other ? "rtl" : "ltr" }, STR.qLang[other]),
+      h("p", { class: "svy-why" }, s("whyLang")),
+      wrap);
+    card.appendChild(top);
+    card.appendChild(body);
+    var f = body.querySelector(".svy-opt.on") || body.querySelector(".svy-opt");
+    if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
+  }
+  // Back from the consent screen or the first question: pick the language again.
+  function backToLang() {
+    state.langPicked = false;
+    saveDraft();
+    renderLang(-1);
   }
 
   function consentApi(method, body) {
@@ -336,7 +405,7 @@
     card = h("div", { class: "svy-card m-ovl-card" });
     root.appendChild(card);
     root.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") { e.preventDefault(); if (view === "consent" || view === "check" || (view === "q" && state && state.step < STEPS.length)) later(); }
+      if (e.key === "Escape") { e.preventDefault(); if (view === "lang" || view === "consent" || view === "check" || (view === "q" && state && state.step < STEPS.length)) later(); }
     });
     document.body.appendChild(root);
   }
@@ -351,8 +420,8 @@
     var pct = Math.round((state.step / total) * 100);
 
     var top = h("div", { class: "svy-top" },
-      h("button", { type: "button", class: "svy-icon svy-back", "aria-label": s("back"), hidden: state.step === 0 ? true : null,
-        on: { click: function () { go(-1); } } }),
+      h("button", { type: "button", class: "svy-icon svy-back", "aria-label": s("back"),
+        on: { click: function () { if (state.step === 0) backToLang(); else go(-1); } } }),
       h("div", { class: "svy-progress", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(total),
         "aria-valuenow": String(state.step), "aria-label": s("stepOf", { n: state.step + 1, t: total }) },
         h("span", { class: "svy-progress-fill", style: "width:" + pct + "%" })),
@@ -371,10 +440,17 @@
   }
 
   // next: what runs once the consent POST succeeded. A failed POST shows the error and stays here.
-  function renderConsent(next) {
+  // fromStart: shown right after the language step, so a Back arrow returns to it.
+  var consentFromStart = false;
+  function renderConsent(next, fromStart) {
     view = "consent";
     redoConsent = next;
+    consentFromStart = !!fromStart;
     card.innerHTML = "";
+    if (fromStart) {
+      card.appendChild(h("div", { class: "svy-top" },
+        h("button", { type: "button", class: "svy-icon svy-back", "aria-label": s("back"), on: { click: backToLang } })));
+    }
     var err = h("p", { class: "svy-err", role: "alert" });
     var agreeBtn = h("button", { type: "button", class: "svy-next", on: { click: function () {
       agreeBtn.disabled = true; notNow.disabled = true; agreeBtn.textContent = s("cSaving"); err.textContent = "";
@@ -760,7 +836,8 @@
     // Re-translate on language change.
     new MutationObserver(function () {
       if (isOpen() && state) {
-        if (view === "consent") renderConsent(redoConsent);
+        if (view === "lang") renderLang(0);
+        else if (view === "consent") renderConsent(redoConsent, consentFromStart);
         else if (view === "q" && state.step < STEPS.length) render(0);
       }
       renderHint();

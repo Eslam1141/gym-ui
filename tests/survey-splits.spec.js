@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { openApp } = require("./helpers");
+const { openApp, pickSurveyLang } = require("./helpers");
 
 // The onboarding survey sets the training split: days + gym/home + home tools
 // go to GymSplits.applyChoice. The PUT /me/onboarding payload does not carry
@@ -26,6 +26,7 @@ async function start(browser, opts) {
   const puts = [];
   const o = Object.assign({ signedIn: true, setup: (c) => setup(c, puts), ls: { gym_tours_seen: { plan: 2, coach: 2, food: 2, more: 2, watch: 1, watchOff: 1, bubble: 1 } } }, opts || {});
   const app = await openApp(browser, o);
+  await pickSurveyLang(app.page, o.lang || "en"); // the survey's first screen is the language step
   app.puts = puts;
   return app;
 }

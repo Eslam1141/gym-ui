@@ -122,6 +122,14 @@ async function openApp(browser, opts) {
   return { context, page, server, consoleErrors };
 }
 
+// The first-run survey opens on its language step: tap English ("en") or العربية ("ar")
+// and wait until the survey has moved on (consent screen or first question).
+async function pickSurveyLang(page, code) {
+  const btn = page.locator(`#survey .svy-lang-opt[data-lang-code="${code || "en"}"]`);
+  await btn.click({ timeout: 10000 });
+  await page.locator("#survey .svy-lang-opt").first().waitFor({ state: "detached", timeout: 10000 });
+}
+
 // Ticks the first `n` sets of one exercise (all of them when n is omitted), moving the fake clock
 // past the 60 s minimum gap before each tap. Resolves to how many it ticked.
 // gapMs sets the spacing: use ~150000 over a whole day when the 50 min gym minimum matters.
@@ -151,4 +159,4 @@ function verifiedSeed(skip, opts) {
   return { gymday_verify: { [TODAY + "_" + DAY_ID]: { start, last: start + stepMs * (n - 1), ticks, state: "" } } };
 }
 
-module.exports = { openApp, tickSets, verifiedSeed, NOW, TODAY, YESTERDAY, DAY_ID, EX_IDS };
+module.exports = { openApp, pickSurveyLang, tickSets, verifiedSeed, NOW, TODAY, YESTERDAY, DAY_ID, EX_IDS };
