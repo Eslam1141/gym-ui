@@ -205,6 +205,38 @@ const DAYS_FEMALE_CAL = [
   ]},
 ];
 
+// Pilates (female, home, mat only): 3 days on a 7-day week, like the in-house plan
+// (Core · Lower Body · Full Body, on non-consecutive days). Classical mat moves, no
+// equipment. Every vid is a clip of 90 s or less that embeds
+// (docs/approved-clips-2026-12-02-pilates.md); Side-Lying Hip Abduction and Side Plank
+// reuse the owner-approved library clips. fp_ ids are new, so nobody's log is touched.
+const DAYS_FEMALE_PILATES = [
+  { id:"fp_core", label:"Pilates Core", muscles:"Core & Breath", exercises:[
+    {id:"fpc_hundred", en:"The Hundred", sets:2, reps:"60s", rest:30, vid:"c39y4DbI8Jg", shape:"core_upper", shape2:"core_lower", tier:"medium", tools:["none"]},
+    {id:"fpc_rollup", en:"Pilates Roll-Up", sets:3, reps:"6-8", rest:30, vid:"4C13VxLsjZ8", shape:"core_upper", tier:"medium", tools:["none"]},
+    {id:"fpc_sls", en:"Single-Leg Stretch", sets:3, reps:"8-10/leg", rest:30, vid:"-5-NRRq6q1M", shape:"core_lower", shape2:"core_upper", tier:"easy", tools:["none"]},
+    {id:"fpc_dls", en:"Double-Leg Stretch", sets:3, reps:"8-10", rest:30, vid:"qD58bbjzcm0", shape:"core_lower", shape2:"core_upper", tier:"medium", tools:["none"]},
+    {id:"fpc_criss", en:"Criss-Cross", sets:3, reps:"8-10/side", rest:30, vid:"-W_IW-bR1x4", shape:"core_obliques", shape2:"core_upper", tier:"medium", tools:["none"]},
+    {id:"fpc_spine", en:"Spine Stretch Forward", sets:2, reps:"6-8", rest:20, vid:"x9MuEwPaM6o", shape:"back_lower", shape2:"hamstrings", tier:"easy", tools:["none"]},
+  ]},
+  { id:"fp_lower", label:"Pilates Lower Body", muscles:"Glutes, Hips & Legs", exercises:[
+    {id:"fpl_bridge", en:"Pilates Shoulder Bridge", sets:3, reps:"10-12", rest:30, vid:"R1qxWNjcleU", shape:"glutes", shape2:"hamstrings", tier:"easy", tools:["none"]},
+    {id:"fpl_circles", en:"Single-Leg Circles", sets:2, reps:"6-8/leg", rest:30, vid:"PfEVKPyFiFQ", shape:"core_lower", shape2:"quads", tier:"easy", tools:["none"]},
+    {id:"fpl_sidelift", en:"Side-Lying Hip Abduction", sets:3, reps:"12-15/leg", rest:30, vid:"-rDiQXjeXO0", shape:"glutes", tier:"easy", tools:["none"]},
+    {id:"fpl_clam", en:"Clamshell", sets:3, reps:"12-15/leg", rest:30, vid:"gFyIjunfbbg", shape:"glutes", tier:"easy", tools:["none"]},
+    {id:"fpl_kickback", en:"Quadruped Glute Kickback", sets:3, reps:"12-15/leg", rest:30, vid:"BNDw4ciQoQI", shape:"glutes", shape2:"hamstrings", tier:"easy", tools:["none"]},
+    {id:"fpl_scissors", en:"Single Straight-Leg Stretch (Scissors)", sets:3, reps:"8-10/leg", rest:30, vid:"6D0loyquu1g", shape:"core_lower", shape2:"hamstrings", tier:"medium", tools:["none"]},
+  ]},
+  { id:"fp_full", label:"Pilates Full Body", muscles:"Back, Shoulders & Core", exercises:[
+    {id:"fpf_swan", en:"Pilates Swan", sets:3, reps:"6-8", rest:30, vid:"KuDntTC_qo0", shape:"back_lower", shape2:"back_mid", tier:"easy", tools:["none"]},
+    {id:"fpf_swim", en:"Pilates Swimming", sets:3, reps:"30s", rest:30, vid:"2mpdW1tFbV0", shape:"back_lower", shape2:"glutes", tier:"medium", tools:["none"]},
+    {id:"fpf_legpull", en:"Leg Pull Front", sets:3, reps:"6-8/leg", rest:45, vid:"hS6RgG78hos", shape:"core_upper", shape2:"shoulder_front", tier:"hard", tools:["none"]},
+    {id:"fpf_saw", en:"Pilates Saw", sets:2, reps:"6-8/side", rest:20, vid:"52CNvmHFA-A", shape:"core_obliques", shape2:"hamstrings", tier:"easy", tools:["none"]},
+    {id:"fpf_sideplank", en:"Side Plank", sets:3, reps:"20-30s", rest:30, vid:"44ND4bOB-T0", shape:"core_obliques", tier:"medium", tools:["none"]},
+    {id:"fpf_rolling", en:"Rolling Like a Ball", sets:2, reps:"8-10", rest:20, vid:"jFmV11SX8KA", shape:"core_lower", shape2:"back_lower", tier:"easy", tools:["none"]},
+  ]},
+];
+
 // ---- Library-only moves for the training splits (no plan lists this "day"): the no-equipment
 // biceps, triceps and hamstrings moves (nb_) and the gap-filling moves (gm_) from the 2026-10-21
 // gap report. Every vid is an owner-approved clip (docs/approved-clips-2026-10-22.md); never put a
@@ -307,16 +339,24 @@ const AR_EX = {
   "Band Lateral Raise":"رفرفة جانبي بالمطاط",
   "Band Overhead Triceps Extension":"تمديد ترايسبس خلف الرأس بالمطاط",
   "Band Reverse-Grip Curl":"مرجحة بايسبس قبضة عكسية بالمطاط",
-  "Dumbbell Pullover":"بول أوفر بالدمبل (عرض الظهر)"
+  "Dumbbell Pullover":"بول أوفر بالدمبل (عرض الظهر)",
+  "The Hundred":"المئة (بيلاتس)","Pilates Roll-Up":"اللفّ للأعلى (بيلاتس)","Single-Leg Stretch":"مدّ رجل واحدة (بيلاتس)",
+  "Double-Leg Stretch":"مدّ الرجلين (بيلاتس)","Criss-Cross":"كريس كروس (بطن جانبية)","Spine Stretch Forward":"إطالة العمود الفقري للأمام",
+  "Pilates Shoulder Bridge":"جسر الكتفين (بيلاتس)","Single-Leg Circles":"دوائر برجل واحدة","Clamshell":"المحارة (ألوية)",
+  "Quadruped Glute Kickback":"رفس خلفي للألوية على الأربع","Single Straight-Leg Stretch (Scissors)":"المقص برجل مستقيمة (بيلاتس)",
+  "Pilates Swan":"البجعة (بيلاتس)","Pilates Swimming":"السباحة (بيلاتس)","Leg Pull Front":"بلانك مع رفع الرجل (بيلاتس)",
+  "Pilates Saw":"المنشار (بيلاتس)","Rolling Like a Ball":"التدحرج كالكرة"
 };
 const AR_DAY = {"Push":"دفع","Pull":"سحب","Legs":"أرجل","Upper":"علوي","Lower":"سفلي","Lower A":"سفلي أ","Upper A":"علوي أ","Lower B":"سفلي ب","Upper B":"علوي ب","Full-Body Starter":"تمرين شامل للمبتدئين",
-  "Back + Biceps + Calves":"ظهر + بايسبس + سمانة","Chest + Triceps":"صدر + ترايسبس","Chest & Triceps A":"صدر وترايسبس أ","Back & Biceps A":"ظهر وبايسبس أ","Chest & Triceps B":"صدر وترايسبس ب","Back & Biceps B":"ظهر وبايسبس ب"};
+  "Back + Biceps + Calves":"ظهر + بايسبس + سمانة","Chest + Triceps":"صدر + ترايسبس","Chest & Triceps A":"صدر وترايسبس أ","Back & Biceps A":"ظهر وبايسبس أ","Chest & Triceps B":"صدر وترايسبس ب","Back & Biceps B":"ظهر وبايسبس ب",
+  "Pilates Core":"بيلاتس: البطن","Pilates Lower Body":"بيلاتس: الجزء السفلي","Pilates Full Body":"بيلاتس: الجسم كامل"};
 const AR_MUS = {
   "Chest, Shoulders, Triceps":"صدر، أكتاف، ترايسبس","Back, Rear Delts, Biceps":"ظهر، أكتاف خلفية، بايسبس","Quads, Hamstrings, Calves":"أمامية الفخذ، خلفية الفخذ، سمانة",
   "Chest, Back, Delts, Arms":"صدر، ظهر، أكتاف، ذراعين","Chest, Back, Shoulders":"صدر، ظهر، أكتاف","Quads, Hamstrings, Glutes, Abs":"أمامية الفخذ، خلفية الفخذ، ألوية، بطن","Back, Biceps, Calves":"ظهر، بايسبس، سمانة","Chest, Triceps":"صدر، ترايسبس","Quads, Glutes, Hamstrings, Abs":"أمامية الفخذ، ألوية، خلفية الفخذ، بطن","Glutes & Quads":"ألوية وأمامية الفخذ",
   "Push focus":"تركيز الدفع","Hamstrings & Glutes":"خلفية الفخذ والألوية","Pull focus & core":"تركيز السحب والبطن",
   "Push & Core":"دفع وبطن","Legs & Cardio":"أرجل وكارديو","Pull & Total Body":"سحب وكامل الجسم",
   "Full body":"الجسم كامل",
+  "Core & Breath":"البطن والتنفّس","Glutes, Hips & Legs":"ألوية، ورك، أرجل","Back, Shoulders & Core":"ظهر، أكتاف، بطن",
   "Chest, Triceps, Legs, Core":"صدر، ترايسبس، أرجل، بطن","Back, Biceps, Legs, Core":"ظهر، بايسبس، أرجل، بطن"
 };
 
@@ -361,7 +401,7 @@ const EX_ALIASES = {
 };
 const EX_VID = (function(){
   const m = {};
-  [DAYS_PREVIEW, DAYS_MALE, LEGACY_MALE_DAYS, DAYS_FEMALE, DAYS_MALE_CAL, DAYS_FEMALE_CAL, DAYS_EXTRA].forEach(set=>{
+  [DAYS_PREVIEW, DAYS_MALE, LEGACY_MALE_DAYS, DAYS_FEMALE, DAYS_MALE_CAL, DAYS_FEMALE_CAL, DAYS_FEMALE_PILATES, DAYS_EXTRA].forEach(set=>{
     set.forEach(d=> d.exercises.forEach(ex=>{
       if(!ex.vid) return;
       m[_shapeKey(ex.en)] = ex.vid;
@@ -398,7 +438,7 @@ const EX_GENERIC = {
 };
 const EX_SHAPE = (function(){
   const m = {};
-  [DAYS_PREVIEW, DAYS_MALE, LEGACY_MALE_DAYS, DAYS_FEMALE, DAYS_MALE_CAL, DAYS_FEMALE_CAL, DAYS_EXTRA].forEach(set=>{
+  [DAYS_PREVIEW, DAYS_MALE, LEGACY_MALE_DAYS, DAYS_FEMALE, DAYS_MALE_CAL, DAYS_FEMALE_CAL, DAYS_FEMALE_PILATES, DAYS_EXTRA].forEach(set=>{
     set.forEach(d=> d.exercises.forEach(ex=>{
       if(!ex.shape) return;
       const tags = ex.shape2 ? {shape:ex.shape, shape2:ex.shape2} : {shape:ex.shape};
@@ -439,7 +479,7 @@ const T = {
   anonSignIn:["Sign in with Google","سجّل الدخول عبر جوجل"],
   male:["Male","رجالي"],
   female:["Female","نسائي"],
-  styleGym:["Gym","جيم"], styleCal:["In-House / Bodyweight","منزلي / وزن الجسم"],
+  styleGym:["Gym","جيم"], styleCal:["In-House / Bodyweight","منزلي / وزن الجسم"], stylePilates:["Pilates","بيلاتس"],
   styleCalM:["Military calisthenics","كاليستنكس عسكري"],
   langBtn:["العربية","English"],
   // ---- top-right header / profile / notifications (header.js, profile.js, notifications.js) ----
@@ -736,6 +776,19 @@ const NOTES = {
     "<b>حسب مستواكِ:</b> ضغط على الركبتين أو على مقعد حتى تؤدّي 8 تكرارات نظيفة.",
     "<b>الخطوات:</b> 7–9 آلاف يومياً، مع 1–2 جلسة مشي سريع أسبوعياً.",
     "<b>بدون عقلة؟</b> نفّذي التجديف المقلوب تحت طاولة ثابتة."
+  ]},
+  female_pilates:{ en:[
+    "<b>Week:</b> Core · Lower Body · Full Body, on non-consecutive days.",
+    "<b>Mat only:</b> a yoga mat or a folded blanket is all you need.",
+    "<b>Control first:</b> slow, smooth reps beat fast ones. Stop when form slips.",
+    "<b>Breathe:</b> exhale on the effort and draw your belly in toward your spine.",
+    "<b>Neck tired?</b> Rest your head on the mat and keep going with the legs."
+  ], ar:[
+    "<b>الأسبوع:</b> البطن · الجزء السفلي · الجسم كامل، في أيام غير متتالية.",
+    "<b>مرتبة فقط:</b> يكفيكِ مرتبة يوغا أو بطانية مطويّة.",
+    "<b>التحكّم أولاً:</b> التكرار البطيء الناعم أفضل من السريع. توقّفي عندما يختلّ الأداء.",
+    "<b>التنفّس:</b> ازفري مع المجهود واسحبي البطن نحو العمود الفقري.",
+    "<b>رقبتكِ تعبت؟</b> أريحي رأسكِ على المرتبة وأكملي بالرجلين."
   ]}
 };
 
@@ -1055,7 +1108,7 @@ window.GymMigrations.maleV3();
 
 // ---------------- PLAN + STYLE + LANG STATE ----------------
 let activePlan  = localStorage.getItem("gym_plan");                 // "male" | "female" | null (first run)
-let activeStyle = localStorage.getItem("gym_style") || "gym";       // "gym" | "cal"
+let activeStyle = localStorage.getItem("gym_style") || "gym";       // "gym" | "cal" | "pilates" (female only) | "coach"
 let activeLang  = localStorage.getItem("gym_lang")  || "en";        // "en" | "ar"
 
 // Training split choice (gym_split, synced like the other prefs): days 0 = Classic (the plans
@@ -1112,6 +1165,7 @@ function pickDays(){
   if(sp) return sp.days;
   const fem = activePlan === "female";
   if(activeStyle === "cal") return fem ? DAYS_FEMALE_CAL : DAYS_MALE_CAL;
+  if(activeStyle === "pilates") return fem ? DAYS_FEMALE_PILATES : DAYS_MALE_CAL; // Pilates is female-only; applyState moves a male plan to In-House
   return fem ? DAYS_FEMALE : DAYS_MALE;
 }
 let DAYS = pickDays();
@@ -1121,7 +1175,7 @@ let DAYS = pickDays();
 window.GymApp = window.GymApp || {};
 // Read-only views for the muscle-art specs (and the Plan tab's tile/close-up code).
 window.GymApp.muscleShapes = MUSCLE_SHAPES;
-window.GymApp.allDaySets = function(){ return [DAYS_PREVIEW, DAYS_MALE, LEGACY_MALE_DAYS, DAYS_FEMALE, DAYS_MALE_CAL, DAYS_FEMALE_CAL, DAYS_EXTRA]; };
+window.GymApp.allDaySets = function(){ return [DAYS_PREVIEW, DAYS_MALE, LEGACY_MALE_DAYS, DAYS_FEMALE, DAYS_MALE_CAL, DAYS_FEMALE_CAL, DAYS_FEMALE_PILATES, DAYS_EXTRA]; };
 // A day by id: the active plan, the legacy plan, or - for a split day from an earlier choice this
 // week (days/tools switched since) - rebuilt from its id, so its checks still count.
 function findDay(dayId){
@@ -1224,7 +1278,10 @@ function t(key){ const e = T[key]; return e ? (e[activeLang === "ar" ? 1 : 0]) :
 function exName(ex){ return activeLang === "ar" ? (AR_EX[ex.en] || ex.en) : ex.en; }
 function dayLabel(d){ return activeLang === "ar" ? (d.labelAr || AR_DAY[d.label] || d.label) : d.label; }
 function musLabel(d){ return activeLang === "ar" ? (d.musclesAr || AR_MUS[d.muscles] || d.muscles) : d.muscles; }
-function notesKey(){ return (activePlan === "female" ? "female" : "male") + "_" + (activeStyle === "cal" ? "cal" : "gym"); }
+function notesKey(){
+  if(activeStyle === "pilates" && activePlan === "female") return "female_pilates";
+  return (activePlan === "female" ? "female" : "male") + "_" + (activeStyle === "cal" ? "cal" : "gym");
+}
 function activeDayStoreKey(){ return "gym_active_day_" + (activePlan || "male") + "_" + activeStyle; }
 
 // ---------------- STATE ----------------
@@ -1242,7 +1299,7 @@ if(!DAYS.some(d=>d.id===activeDay)) activeDay = DAYS[0].id;
 // LOCAL_ONLY convention / gymauth_session, gymcoach_form, gymchat_history)
 // so it stays device-local and is never round-tripped through sync.
 (function applyDayRotation(){
-  const rotatable = (splitCache && DAYS === splitCache.plan.days) || DAYS === DAYS_MALE || DAYS === DAYS_FEMALE || DAYS === DAYS_MALE_CAL || DAYS === DAYS_FEMALE_CAL;
+  const rotatable = (splitCache && DAYS === splitCache.plan.days) || DAYS === DAYS_MALE || DAYS === DAYS_FEMALE || DAYS === DAYS_MALE_CAL || DAYS === DAYS_FEMALE_CAL || DAYS === DAYS_FEMALE_PILATES;
   if(!rotatable) return;
   const last = loadJSON("gymday_last_completed", null);
   if(!last || !last.dayId || last.date === todayStr()) return; // nothing to do, or completed today (not "the day after" yet)
@@ -2674,7 +2731,10 @@ function applyLang(lang, persist){
 // ---------------- PLAN + STYLE ----------------
 function applyState(persist){
   if(activeStyle === "coach" && !loadJSON("gym_plans_custom", null)) activeStyle = "gym";
+  // Pilates is a female home program: a male plan (or the first-run default) keeps the home option it has.
+  if(activeStyle === "pilates" && activePlan !== "female") activeStyle = "cal";
   ensureCoachStyleBtn();
+  document.querySelectorAll('[data-style-btn="pilates"]').forEach(b=>{ b.hidden = activePlan !== "female"; });
   DAYS = pickDays();
   restSlot = null;
   animateCards = true;
@@ -2894,7 +2954,7 @@ function ensureCoachStyleBtn(){
 
 function setStyle(style){
   if(isAnonMode()){ if(window.GymUI) window.GymUI.promptSignIn(); return; }
-  // A split belongs to the Gym program; the in-house and coach programs go back to Classic.
+  // A split belongs to the Gym program; the in-house, Pilates and coach programs go back to Classic.
   if(style !== "gym" && splitChoice.days) saveSplit({ days: 0 });
   activeStyle = style;
   applyState(true);
@@ -2936,7 +2996,7 @@ function renderTitle(){
   // An active split replaces the program word: "4 days · Home" (Classic keeps Gym / In-House).
   const styleWord = splitChoice.days
     ? t("splitDaysN").replace("{n}", splitChoice.days).replace(" ", " ") + " · " + t(splitChoice.where === "home" ? "splitHome" : "splitGym")
-    : t(activeStyle === "cal" ? calStyleKey() : "styleGym");
+    : t(activeStyle === "cal" ? calStyleKey() : activeStyle === "pilates" ? "stylePilates" : "styleGym");
   const full = t("appTitle") + " · " + planWord + " · " + styleWord;
   document.getElementById("appTitleEl").textContent = full;
   document.title = full;
