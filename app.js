@@ -480,6 +480,7 @@ const T = {
   male:["Male","رجالي"],
   female:["Female","نسائي"],
   styleGym:["Gym","جيم"], styleCal:["In-House / Bodyweight","منزلي / وزن الجسم"], stylePilates:["Pilates","بيلاتس"],
+  styleCalM:["Military calisthenics","كاليستنكس عسكري"],
   langBtn:["العربية","English"],
   // ---- top-right header / profile / notifications (header.js, profile.js, notifications.js) ----
   swapBtn:["Machine busy?","الجهاز مشغول؟"],
@@ -686,6 +687,8 @@ const T = {
   splitWhere:["Where you train","مكان التمرين"],
   splitGym:["Gym","جيم"], splitHome:["Home","المنزل"],
   splitTools:["What you have at home","ما لديك في المنزل"],
+  splitMilNote:["Prefer a fixed program? Military calisthenics: 3 days a week (Push, Legs, Pull), bodyweight with a band and a sturdy table.","تفضّل برنامجاً ثابتاً؟ الكاليستنكس العسكري: 3 أيام في الأسبوع (دفع، أرجل، سحب)، بوزن الجسم مع حزام مقاومة وطاولة ثابتة."],
+  splitMilBtn:["Switch to Military calisthenics","التحويل إلى الكاليستنكس العسكري"],
   splitSumTitle:["What this split trains","ماذا يدرّب هذا التقسيم"],
   splitSum3:["Three full-body days: Full Body A, B and C. Every muscle is trained at least twice a week.","ثلاثة أيام لكامل الجسم: أ و ب و ج. كل عضلة تُدرَّب مرتين على الأقل أسبوعياً."],
   splitSum4:["Upper, Lower, Upper, Lower. Every muscle is trained twice a week.","علوي، سفلي، علوي، سفلي. كل عضلة تُدرَّب مرتين أسبوعياً."],
@@ -2695,6 +2698,7 @@ function applyStaticI18n(){
   document.querySelectorAll("[data-i18n-aria]").forEach(el=>{ el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
   document.querySelectorAll("[data-i18n-html]").forEach(el=>{ el.innerHTML = t(el.dataset.i18nHtml); });
   document.title = t("appTitle");
+  renderCalStyleBtn();
   renderThemePrefs();
 }
 function applyLang(lang, persist){
@@ -2830,6 +2834,10 @@ function renderSplitPanel(){
       <div class="plan-toggle" role="radiogroup" aria-labelledby="spWhereLbl">
         ${["gym", "home"].map(w=>`<button type="button" role="radio" aria-checked="${c.where === w}" class="${c.where === w ? "on" : ""}" data-sp-where="${w}" data-sp-key="w${w}">${t(w === "gym" ? "splitGym" : "splitHome")}</button>`).join("")}
       </div>`;
+    if(c.where === "home" && activePlan !== "female"){
+      html += `<div class="sp-mil"><p class="sp-mil-note">${t("splitMilNote")}</p>
+        <button type="button" class="sp-mil-btn" data-sp-military="1" data-sp-key="mil">${t("splitMilBtn")}</button></div>`;
+    }
     if(c.where === "home"){
       html += `<div class="sp-sub" id="spToolsLbl">${t("splitTools")}</div>
         <div class="sp-tools" role="group" aria-labelledby="spToolsLbl">
@@ -2872,6 +2880,7 @@ if(window.GymSplits) window.GymSplits.applyChoice = applySplitChoice; // splits.
     if(isAnonMode()){ if(window.GymUI) window.GymUI.promptSignIn(); return; }
     if(b.dataset.spDays !== undefined) applySplitChoice({ days: +b.dataset.spDays });
     else if(b.dataset.spWhere) applySplitChoice({ where: b.dataset.spWhere });
+    else if(b.dataset.spMilitary) setStyle("cal"); // the men's in-house program; setStyle drops the split
     else if(b.dataset.spTool){
       const k = b.dataset.spTool, cur = splitChoice.tools.slice();
       if(k === "none") applySplitChoice({ tools: [] });
@@ -2969,7 +2978,15 @@ window.GymApplyCoachPlan = function(days){
   setStyle("coach");
 };
 
+// The in-house program: Military calisthenics for men (DAYS_MALE_CAL), In-House / Bodyweight for women.
+// applyStaticI18n (also run by auth-email.js) and renderTitle keep the Program button in step.
+function calStyleKey(){ return activePlan === "female" ? "styleCal" : "styleCalM"; }
+function renderCalStyleBtn(){
+  const calBtn = document.querySelector('[data-style-btn="cal"]');
+  if(calBtn) calBtn.textContent = t(calStyleKey());
+}
 function renderTitle(){
+  renderCalStyleBtn();
   if(isAnonMode()){
     document.getElementById("appTitleEl").textContent = t("appTitle");
     document.title = t("appTitle");
@@ -2979,7 +2996,7 @@ function renderTitle(){
   // An active split replaces the program word: "4 days · Home" (Classic keeps Gym / In-House).
   const styleWord = splitChoice.days
     ? t("splitDaysN").replace("{n}", splitChoice.days).replace(" ", " ") + " · " + t(splitChoice.where === "home" ? "splitHome" : "splitGym")
-    : t(activeStyle === "cal" ? "styleCal" : activeStyle === "pilates" ? "stylePilates" : "styleGym");
+    : t(activeStyle === "cal" ? calStyleKey() : activeStyle === "pilates" ? "stylePilates" : "styleGym");
   const full = t("appTitle") + " · " + planWord + " · " + styleWord;
   document.getElementById("appTitleEl").textContent = full;
   document.title = full;
