@@ -72,6 +72,7 @@
     full_gym: ["Full gym", "جيم كامل"], home_minimal: ["Home basics", "أساسيات منزلية"],
     bodyweight: ["Bodyweight only", "وزن الجسم فقط"],
     dietPreference: ["Eating style", "نمط الأكل"],
+    dietHint: ["Pick all that apply", "اختر كل ما ينطبق عليك"],
     balanced: ["Balanced", "متوازن"], high_protein: ["High protein", "بروتين عالٍ"],
     keto: ["Keto", "كيتو"], mediterranean: ["Mediterranean", "متوسطي"],
     vegetarian: ["Vegetarian", "نباتي"], vegan: ["Vegan", "نباتي صِرف"],
@@ -482,7 +483,7 @@
       goal: "lose_fat", goalChecks: { lose_fat: true, gain_muscle: false, maintain: false },
       activityLevel: "moderate",
       trainingDaysPerWeek: "4", equipment: "full_gym",
-      dietPreference: "balanced", allergies: [], dislikes: [],
+      dietPreference: "balanced", dietPreferences: ["balanced"], allergies: [], dislikes: [],
       inbodyOpen: false, bodyFatPct: "", skeletalMuscleMassKg: "", visceralFatLevel: "", bmrKcal: "",
       notes: "", experience: "",
       ramadan: false, ramadanAsked: "", ramadanManual: false
@@ -523,8 +524,22 @@
     if (checks.gain_muscle) return "gain_muscle";
     return "";
   }
+  // The picked eating styles, in tap order; more than one is allowed (e.g. vegetarian + high protein).
+  // "balanced" means nothing special, so it never sits next to another style. Reads a single
+  // dietPreference (older saved forms, survey answers from older apps) too.
+  function dietsOf(o) {
+    var all = ENUMS.dietPreference;
+    var src = Array.isArray(o.dietPreferences) ? o.dietPreferences : [o.dietPreference];
+    var out = [];
+    src.forEach(function (d) { if (all.indexOf(d) !== -1 && out.indexOf(d) === -1) out.push(d); });
+    if (out.length > 1) out = out.filter(function (d) { return d !== "balanced"; });
+    return out.length ? out : ["balanced"];
+  }
   function loadState() {
-    var st = Object.assign(defaultState(), loadJSON(FORM_KEY, {}));
+    var saved = loadJSON(FORM_KEY, {}) || {};
+    var st = Object.assign(defaultState(), saved);
+    st.dietPreferences = dietsOf(saved); // not st: the default list would hide an older form's single dietPreference
+    st.dietPreference = st.dietPreferences[0];
     var ps = planSex();
     if (ps) st.sex = ps;                       // plan is authoritative for sex
     if (["both", "diet", "workout"].indexOf(st.want) === -1) st.want = "both";
@@ -691,6 +706,31 @@
       });
       wrap.appendChild(h("label", { class: "coach-check" }, cb, h("span", {}, s(key))));
     });
+    return wrap;
+  }
+
+  // One checkbox per eating style; several can be ticked. Ticking Balanced clears the others
+  // (and ticking any other clears Balanced); unticking the last one falls back to Balanced.
+  function dietChecklist(st, persist, refreshValidity) {
+    var wrap = h("div", { class: "coach-goal-checks", role: "group", "aria-label": s("dietPreference") });
+    var boxes = {};
+    function sync() {
+      Object.keys(boxes).forEach(function (k) { boxes[k].checked = st.dietPreferences.indexOf(k) !== -1; });
+    }
+    ENUMS.dietPreference.forEach(function (key) {
+      var cb = h("input", { type: "checkbox", value: key });
+      boxes[key] = cb;
+      cb.addEventListener("change", function () {
+        var list = st.dietPreferences.filter(function (d) { return d !== key; });
+        if (cb.checked) list = key === "balanced" ? ["balanced"] : list.filter(function (d) { return d !== "balanced"; }).concat(key);
+        st.dietPreferences = dietsOf({ dietPreferences: list });
+        st.dietPreference = st.dietPreferences[0];
+        sync();
+        persist(); refreshValidity();
+      });
+      wrap.appendChild(h("label", { class: "coach-check" }, cb, h("span", {}, s(key))));
+    });
+    sync();
     return wrap;
   }
 
@@ -864,7 +904,7 @@
     var dislikes = chipsInput("dislikes", st.dislikes, function (a) { st.dislikes = a; persist(); });
     var dietGroup = h("fieldset", { class: "coach-group" },
       h("legend", {}, s("grpDiet")),
-      field("dietPreference", "dietPreference", selectInput("dietPreference", st.dietPreference), { required: true }),
+      fieldGroup("dietPreference", "dietPreference", dietChecklist(st, persist, refreshValidity), { required: true, hint: s("dietHint") }),
       field("allergies", "allergies", allergies),
       field("dislikes", "dislikes", dislikes));
     // diet preference/allergies/dislikes don't apply in workout-only mode
@@ -1096,15 +1136,19 @@
   }
 
   // gym-assistant rejects unknown fields ("malformed JSON body", 400). Until
-  // it knows `experience` (gym-assistant#42), a request carrying it fails, so
-  // retry once without it and stop sending it for this session.
+  // it knows `experience` (gym-assistant#42) or `dietPreferences` (several
+  // eating styles), a request carrying them fails, so retry once without
+  // them and stop sending them for this session. dietPreference (the first
+  // style) is always sent, so the plan still follows the main one.
   var expUnsupported = false;
+  var dietsUnsupported = false;
   function retryWithoutExperience(r, payload) {
     var msg = r && r.status === 400 && r.body && r.body.error && r.body.error.message;
-    if (msg !== "malformed JSON body" || !payload || !payload.profile || !payload.profile.experience) return null;
-    expUnsupported = true;
+    var p = payload && payload.profile;
+    if (msg !== "malformed JSON body" || !p || !(p.experience || p.dietPreferences)) return null;
     var copy = JSON.parse(JSON.stringify(payload));
-    delete copy.profile.experience;
+    if (p.experience) { expUnsupported = true; delete copy.profile.experience; }
+    if (p.dietPreferences) { dietsUnsupported = true; delete copy.profile.dietPreferences; }
     return copy;
   }
   function buildProfile(st) {
@@ -1118,8 +1162,10 @@
       activityLevel: st.activityLevel,
       trainingDaysPerWeek: parseInt(st.trainingDaysPerWeek, 10),
       equipment: st.equipment,
-      dietPreference: st.dietPreference
+      dietPreference: dietsOf(st)[0]
     };
+    // Only sent for two or more styles: a single one is just dietPreference, as before.
+    if (dietsOf(st).length > 1 && !dietsUnsupported) profile.dietPreferences = dietsOf(st);
     if (st.allergies && st.allergies.length) profile.allergies = st.allergies;
     if (st.dislikes && st.dislikes.length) profile.dislikes = st.dislikes;
     if (st.notes) profile.notes = st.notes;
@@ -1760,7 +1806,8 @@
     put("activityLevel", a.activityLevel);
     put("trainingDaysPerWeek", String(a.trainingDaysPerWeek));
     put("equipment", a.equipment);
-    put("dietPreference", a.dietPreference || "balanced");
+    put("dietPreferences", dietsOf(a));
+    put("dietPreference", wrote.dietPreferences[0]);
     put("experience", a.experience || "");
     if (inbody && typeof inbody === "object") {
       var any = false;
