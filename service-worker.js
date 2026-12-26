@@ -132,6 +132,10 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Trainer clips go straight to the network: players ask for byte ranges, and
+  // caching every clip would fill the phone.
+  if (/\/clips\/[^/]+\.mp4$/.test(url.pathname)) return;
+
   // Network-first: a fresh deploy must show up on the very next load, not one
   // refresh later. The old cache-first-with-background-update strategy served
   // last visit's stale app.js/coach.js immediately every time, which is why a

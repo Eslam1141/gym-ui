@@ -151,7 +151,8 @@
       var img = document.createElement("img");
       img.loading = "lazy";
       img.alt = "";
-      img.src = "https://i.ytimg.com/vi/" + encodeURIComponent(vid) + "/mqdefault.jpg";
+      var clip = window.GymClip ? window.GymClip(vid) : "";
+      img.src = clip ? clip + ".jpg" : "https://i.ytimg.com/vi/" + encodeURIComponent(vid) + "/mqdefault.jpg";
       img.onerror = function () { img.remove(); };
       box.appendChild(img);
     }

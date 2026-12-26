@@ -1356,13 +1356,27 @@ function ytEmbedSrc(vid, autoplay){
   return `https://www.youtube-nocookie.com/embed/${vid}?rel=0&modestbranding=1&playsinline=1${autoplay ? '&autoplay=1' : ''}`;
 }
 
+// Our own trainer clips (clips/<name>.mp4 + .jpg poster), keyed by the exercise's
+// `vid`, so plans, swaps, the builder and AI-coach plans all pick them up. A move
+// with no entry here still plays its YouTube video.
+const OWN_CLIPS = {
+  "0OWbS1WiUGU": "goblet-squat"
+};
+window.GymClip = (vid)=> Object.prototype.hasOwnProperty.call(OWN_CLIPS, vid) ? "clips/" + OWN_CLIPS[vid] : "";
+// The player for one exercise video: our silent looping clip, or the YouTube embed.
+function playerHtml(vid, autoplay){
+  const clip = window.GymClip(vid);
+  if(clip) return `<video src="${clip}.mp4" poster="${clip}.jpg" controls loop muted playsinline autoplay preload="metadata"></video>`;
+  return `<iframe src="${GymUI.esc(ytEmbedSrc(vid,autoplay))}" allow="accelerometer; ${autoplay ? "autoplay; " : ""}encrypted-media; fullscreen; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+}
+
 const IC_SAVE = '<svg viewBox="0 0 24 24"><path d="M17 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>';
 const IC_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 const IC_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
 function saveBtnInner(){ return IC_SAVE + " " + t("save"); }
 function videoBtnInner(open){ return IC_PLAY + " " + (open ? t("hideVideo") : t("video")); }
 function videoFrameInner(ex){
-  return `<iframe src="${GymUI.esc(ytEmbedSrc(ex.vid,false))}" allow="accelerometer; encrypted-media; fullscreen; gyroscope; picture-in-picture" allowfullscreen></iframe>
+  return `${playerHtml(ex.vid,false)}
           <button class="expand-btn" data-expand="${GymUI.esc(ex.id)}" aria-label="Fullscreen">
             <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7zm-2-4h2V7h3V5H5zm12 7h-3v2h5v-5h-2zM14 5v2h3v3h2V5z"/></svg>
           </button>`;
@@ -1966,7 +1980,7 @@ function openVideoModal(ex){
   // never leave a second player running underneath
   if(openVideoId){ closeInlineVideo(openVideoId); openVideoId = null; }
   modalTitle.textContent = exName(ex);
-  modalFrame.innerHTML = `<iframe src="${GymUI.esc(ytEmbedSrc(ex.vid,true))}" allow="accelerometer; autoplay; encrypted-media; fullscreen; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+  modalFrame.innerHTML = playerHtml(ex.vid,true);
   videoModal.classList.add("show");   // .show only hides the top bar (styles.css); GymMotion drives the visibility
   videoModalReturn = document.activeElement;
   GymMotion.show(videoModal);
@@ -2618,7 +2632,7 @@ if(warmupBtn){
     else GymMotion.collapse(wrap, ()=>wrap.classList.remove("open"));
     warmupBtn.classList.toggle("on", open);
     frame.innerHTML = open
-      ? `<iframe src="${ytEmbedSrc('gDSRFzs6k_s', false)}" allow="accelerometer; encrypted-media; fullscreen; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+      ? playerHtml("gDSRFzs6k_s", false)
       : "";
     warmupBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> ${open ? t('hideVideo') : t('video')}`;
   };
