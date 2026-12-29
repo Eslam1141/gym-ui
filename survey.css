@@ -52,6 +52,11 @@ body.survey-open #coachFab, body.survey-open #coachFabTip, body.survey-open #app
 html[lang="ar"] .svy-count{ letter-spacing:0; }
 .svy-q{ margin:0; font-size:var(--text-2xl); font-weight:var(--fw-black, 800); line-height:1.2; color:var(--paper); }
 html[lang="ar"] .svy-q{ line-height:1.45; }
+/* language step: the title again in the other language, and one big card per language */
+.svy-q-alt{ margin:0; font-size:var(--text-lg); font-weight:700; color:var(--paper-dim); text-align:left; }
+html[dir="rtl"] .svy-q-alt{ text-align:right; } /* follows the page, not its own dir="rtl"/"ltr" */
+.svy-top-gap{ flex:1; }
+.svy-lang-opt{ min-height:64px; font-size:var(--text-xl); }
 .svy-why{ margin:0 0 14px; font-size:var(--text-base); color:var(--paper-dim); }
 
 @media (prefers-reduced-motion:no-preference){
