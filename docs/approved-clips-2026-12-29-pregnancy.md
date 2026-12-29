@@ -2,7 +2,7 @@
 
 Clips for `DAYS_FEMALE_PRENATAL` in `app.js`. Same rule as every other exercise video: a demo of **90 seconds or less**. Lengths come from the YouTube Data API (via vidIQ) on 2026-12-29. Picked from titles, descriptions and some thumbnails; nobody has watched them end to end yet.
 
-**Status: proposed, waiting for the owner's review.** Whether the new clips may be embedded has not been checked. Run `node tools/check-exercise-videos.mjs` before release.
+**Status: proposed, waiting for the owner's review.** YouTube's oEmbed endpoint answered for all 17 on 2026-12-29, so embedding is allowed. Run `node tools/check-exercise-videos.mjs` before release.
 
 | n | day | move | YouTube id | channel | seconds | in app |
 |---|-----|------|------------|---------|---------|--------|
