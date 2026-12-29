@@ -47,6 +47,7 @@
     if (/^sp[3-6]h[mf]_/.test(id)) return "home";
     if (/^[mf]_/.test(id)) return "gym";   // Classic gym days: m_upper, m_upperA, f_lowerA ...
     if (/^[mf]c_/.test(id)) return "home";  // Calisthenics: mc_push, fc_legs ...
+    if (/^fh_/.test(id)) return "home";     // the third women's home plan in app.js: fh_1, fh_2, fh_3
     return "";
   }
 
