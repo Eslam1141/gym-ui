@@ -1443,7 +1443,11 @@ function ytEmbedSrc(vid, autoplay){
 // `vid`, so plans, swaps, the builder and AI-coach plans all pick them up. A move
 // with no entry here still plays its YouTube video.
 const OWN_CLIPS = {
-  "0OWbS1WiUGU": "goblet-squat"
+  "0OWbS1WiUGU": "goblet-squat",
+  "3fl7uYmiMVw": "bodyweight-squat",
+  "B30JglFGx8Y": "standing-calf-raise",
+  "Kl3LEzQ5Zqs": "dumbbell-lateral-raise",
+  "K9LiwcGuqA0": "hammer-curl"
 };
 window.GymClip = (vid)=> Object.prototype.hasOwnProperty.call(OWN_CLIPS, vid) ? "clips/" + OWN_CLIPS[vid] : "";
 // The player for one exercise video: our silent looping clip, or the YouTube embed.
