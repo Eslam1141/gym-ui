@@ -1447,7 +1447,14 @@ const OWN_CLIPS = {
   "3fl7uYmiMVw": "bodyweight-squat",
   "B30JglFGx8Y": "standing-calf-raise",
   "Kl3LEzQ5Zqs": "dumbbell-lateral-raise",
-  "K9LiwcGuqA0": "hammer-curl"
+  "K9LiwcGuqA0": "hammer-curl",
+  "hu3jRvTc_po": "dumbbell-romanian-deadlift",
+  "YXL_f378hLM": "dumbbell-reverse-lunge",
+  "12m6GW59LvQ": "dumbbell-glute-bridge",
+  "wD1M-f69Yy8": "push-up",
+  "fWW5d1ZFhk4": "plank",
+  "ufjvjxrGyFM": "reverse-lunge",
+  "ZQWL7omZh94": "barbell-curl"
 };
 window.GymClip = (vid)=> Object.prototype.hasOwnProperty.call(OWN_CLIPS, vid) ? "clips/" + OWN_CLIPS[vid] : "";
 // The player for one exercise video: our silent looping clip, or the YouTube embed.
