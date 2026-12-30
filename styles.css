@@ -2753,6 +2753,18 @@ body:has(#videoModal.show) #topPrefs{ display:none !important; }
 .pol-line{ margin:0; font-size:var(--text-sm); }
 .pol-line .pol-link{ display:inline-flex; align-items:center; min-height:44px; }
 
+/* pregnancy plan: the check before it is switched on, and the "stop and call" card on the Plan screen */
+.pn-panel{ max-height:90vh; overflow-y:auto; }
+.pn-panel .syd-body{ margin-bottom:var(--space-3); }
+.pn-lead{ margin:0 0 var(--space-2); font-weight:700; }
+.pn-list{ margin:0 0 var(--space-3); padding-inline-start:20px; line-height:var(--lh-body); }
+.pn-private{ margin:0 0 var(--space-5); font-size:var(--text-sm); color:var(--paper-dim); }
+.prenatal-warn{
+  margin:0 0 12px; padding:12px 14px; border:1px solid var(--line-strong); border-radius:var(--radius);
+  background:var(--panel); color:var(--paper); font-size:var(--text-sm); line-height:1.5;
+}
+.prenatal-warn[hidden]{ display:none; }
+
 /* feedback sheet (feedback.js): the .syd sheet with a type picker, a counter and a status line */
 .fb-panel{ max-height:calc(100dvh - var(--space-6)); overflow-y:auto; }
 .fb-form{ display:flex; flex-direction:column; gap:var(--space-2); }

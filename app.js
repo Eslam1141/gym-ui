@@ -205,6 +205,39 @@ const DAYS_FEMALE_CAL = [
   ]},
 ];
 
+// Pregnancy (female, home): 3 gentle days on a 7-day week, one plan for all three trimesters. Rules,
+// from the sources in docs/pregnancy-program-2026-12-29.md: nothing lying flat on the back or belly,
+// no jumping, no breath-holding, no max-effort sets; balance moves use a chair or wall.
+// Privacy: that someone is pregnant must not reach the server, so the choice stays on the device
+// (gym_prenatal, LOCAL_ONLY in sync.js) and the ids below, which are synced with ticks and completed
+// days, are deliberately neutral. Do not put "pregnancy" in an id, and do not label them in admin.js.
+// Every vid is 90 s or less (docs/approved-clips-2026-12-29-pregnancy.md).
+const DAYS_FEMALE_PRENATAL = [
+  { id:"fh_1", label:"Legs & Hips", muscles:"Glutes & Legs", exercises:[
+    {id:"fh1_a", en:"Sit to Stand (chair)", sets:2, reps:"8-12", rest:60, vid:"qveKmiXEkIQ", shape:"quads", shape2:"glutes", tier:"easy", tools:["bench"]},
+    {id:"fh1_b", en:"Clamshell", sets:2, reps:"10-12/leg", rest:45, vid:"gFyIjunfbbg", shape:"glutes", tier:"easy", tools:["none"]},
+    {id:"fh1_c", en:"Side-Lying Hip Abduction", sets:2, reps:"10-12/leg", rest:45, vid:"-rDiQXjeXO0", shape:"glutes", tier:"easy", tools:["none"]},
+    {id:"fh1_d", en:"Quadruped Glute Kickback", sets:2, reps:"8-10/leg", rest:45, vid:"BNDw4ciQoQI", shape:"glutes", shape2:"hamstrings", tier:"easy", tools:["none"]},
+    {id:"fh1_e", en:"Standing March (hold a chair)", sets:2, reps:"30s", rest:45, vid:"6iH_6hsiOTI", shape:"quads", shape2:"core_lower", tier:"easy", tools:["bench"]},
+    {id:"fh1_f", en:"Wall Calf Stretch", sets:2, reps:"20-30s", rest:20, vid:"XyNfy--mOX8", shape:"calves", tier:"easy", tools:["none"]},
+  ]},
+  { id:"fh_2", label:"Upper Body & Posture", muscles:"Chest, Back & Arms", exercises:[
+    {id:"fh2_a", en:"Wall Push-ups", sets:2, reps:"8-12", rest:60, vid:"wIPJvBQs7RA", shape:"chest_mid", shape2:"triceps_lateral", tier:"easy", tools:["none"]},
+    {id:"fh2_b", en:"Seated Band Row", sets:2, reps:"10-12", rest:60, vid:"LSkyinhmA8k", shape:"back_mid", shape2:"back_lats", tier:"easy", tools:["band"]},
+    {id:"fh2_c", en:"Band Pull-Apart", sets:2, reps:"10-12", rest:45, vid:"qi2y-eI_kuI", shape:"shoulder_rear", tier:"easy", tools:["band"]},
+    {id:"fh2_d", en:"Resistance Band Curl", sets:2, reps:"10-12", rest:45, vid:"AaA7Yj3zHiU", shape:"biceps_short", shape2:"biceps_long", tier:"easy", tools:["band"]},
+    {id:"fh2_e", en:"Gentle Seated Twist", sets:2, reps:"15-20s", rest:20, vid:"1oIymMMiW6I", shape:"back_lower", shape2:"core_obliques", tier:"easy", tools:["bench"]},
+  ]},
+  { id:"fh_3", label:"Core & Pelvic Floor", muscles:"Deep Core, Back & Hips", exercises:[
+    {id:"fh3_a", en:"Pelvic Floor Squeeze", sets:2, reps:"8-10", rest:45, vid:"CxJnPiU9log", shape:"core_lower", tier:"easy", tools:["none"]},
+    {id:"fh3_b", en:"Bird Dog", sets:2, reps:"6-8/side", rest:45, vid:"1Yp1GwqvQVA", shape:"back_lower", shape2:"glutes", tier:"easy", tools:["none"]},
+    {id:"fh3_c", en:"Cat-Cow", sets:2, reps:"8-10", rest:30, vid:"8VzhoBKGbLQ", shape:"back_lower", shape2:"core_upper", tier:"easy", tools:["none"]},
+    {id:"fh3_d", en:"Standing Pelvic Tilt", sets:2, reps:"8-10", rest:30, vid:"Oohevymcf7Q", shape:"core_lower", shape2:"back_lower", tier:"easy", tools:["none"]},
+    {id:"fh3_e", en:"Wide-Knee Child's Pose", sets:2, reps:"20-30s", rest:20, vid:"iSTH3nPUkiw", shape:"back_lats", shape2:"back_lower", tier:"easy", tools:["none"]},
+    {id:"fh3_f", en:"Seated Hip Stretch", sets:2, reps:"20-30s", rest:20, vid:"aZofwYWbgms", shape:"glutes", tier:"easy", tools:["bench"]},
+  ]},
+];
+
 // ---- Library-only moves for the training splits (no plan lists this "day"): the no-equipment
 // biceps, triceps and hamstrings moves (nb_) and the gap-filling moves (gm_) from the 2026-10-21
 // gap report. Every vid is an owner-approved clip (docs/approved-clips-2026-10-22.md); never put a
@@ -307,16 +340,23 @@ const AR_EX = {
   "Band Lateral Raise":"رفرفة جانبي بالمطاط",
   "Band Overhead Triceps Extension":"تمديد ترايسبس خلف الرأس بالمطاط",
   "Band Reverse-Grip Curl":"مرجحة بايسبس قبضة عكسية بالمطاط",
-  "Dumbbell Pullover":"بول أوفر بالدمبل (عرض الظهر)"
+  "Dumbbell Pullover":"بول أوفر بالدمبل (عرض الظهر)",
+  "Sit to Stand (chair)":"الجلوس والوقوف (كرسي)","Clamshell":"المحارة (ألوية)","Quadruped Glute Kickback":"رفس خلفي للألوية على الأربع",
+  "Standing March (hold a chair)":"المشي في المكان (مع الاستناد إلى كرسي)","Wall Calf Stretch":"إطالة السمانة على الحائط",
+  "Wall Push-ups":"ضغط على الحائط","Seated Band Row":"تجديف بالمطاط جالسة","Gentle Seated Twist":"لفّ خفيف للجذع جالسة",
+  "Pelvic Floor Squeeze":"تمرين قاع الحوض (كيجل)","Bird Dog":"مدّ الذراع والرجل المعاكسة على الأربع","Cat-Cow":"القطة والبقرة",
+  "Standing Pelvic Tilt":"إمالة الحوض واقفة","Wide-Knee Child's Pose":"وضعية الطفل مع مباعدة الركبتين","Seated Hip Stretch":"إطالة الورك جالسة"
 };
 const AR_DAY = {"Push":"دفع","Pull":"سحب","Legs":"أرجل","Upper":"علوي","Lower":"سفلي","Lower A":"سفلي أ","Upper A":"علوي أ","Lower B":"سفلي ب","Upper B":"علوي ب","Full-Body Starter":"تمرين شامل للمبتدئين",
-  "Back + Biceps + Calves":"ظهر + بايسبس + سمانة","Chest + Triceps":"صدر + ترايسبس","Chest & Triceps A":"صدر وترايسبس أ","Back & Biceps A":"ظهر وبايسبس أ","Chest & Triceps B":"صدر وترايسبس ب","Back & Biceps B":"ظهر وبايسبس ب"};
+  "Back + Biceps + Calves":"ظهر + بايسبس + سمانة","Chest + Triceps":"صدر + ترايسبس","Chest & Triceps A":"صدر وترايسبس أ","Back & Biceps A":"ظهر وبايسبس أ","Chest & Triceps B":"صدر وترايسبس ب","Back & Biceps B":"ظهر وبايسبس ب",
+  "Legs & Hips":"الأرجل والورك","Upper Body & Posture":"الجزء العلوي والقوام","Core & Pelvic Floor":"البطن وقاع الحوض"};
 const AR_MUS = {
   "Chest, Shoulders, Triceps":"صدر، أكتاف، ترايسبس","Back, Rear Delts, Biceps":"ظهر، أكتاف خلفية، بايسبس","Quads, Hamstrings, Calves":"أمامية الفخذ، خلفية الفخذ، سمانة",
   "Chest, Back, Delts, Arms":"صدر، ظهر، أكتاف، ذراعين","Chest, Back, Shoulders":"صدر، ظهر، أكتاف","Quads, Hamstrings, Glutes, Abs":"أمامية الفخذ، خلفية الفخذ، ألوية، بطن","Back, Biceps, Calves":"ظهر، بايسبس، سمانة","Chest, Triceps":"صدر، ترايسبس","Quads, Glutes, Hamstrings, Abs":"أمامية الفخذ، ألوية، خلفية الفخذ، بطن","Glutes & Quads":"ألوية وأمامية الفخذ",
   "Push focus":"تركيز الدفع","Hamstrings & Glutes":"خلفية الفخذ والألوية","Pull focus & core":"تركيز السحب والبطن",
   "Push & Core":"دفع وبطن","Legs & Cardio":"أرجل وكارديو","Pull & Total Body":"سحب وكامل الجسم",
   "Full body":"الجسم كامل",
+  "Glutes & Legs":"ألوية، أرجل","Chest, Back & Arms":"صدر، ظهر، ذراعين","Deep Core, Back & Hips":"عضلات البطن العميقة، ظهر، ورك",
   "Chest, Triceps, Legs, Core":"صدر، ترايسبس، أرجل، بطن","Back, Biceps, Legs, Core":"ظهر، بايسبس، أرجل، بطن"
 };
 
@@ -361,7 +401,7 @@ const EX_ALIASES = {
 };
 const EX_VID = (function(){
   const m = {};
-  [DAYS_PREVIEW, DAYS_MALE, LEGACY_MALE_DAYS, DAYS_FEMALE, DAYS_MALE_CAL, DAYS_FEMALE_CAL, DAYS_EXTRA].forEach(set=>{
+  [DAYS_PREVIEW, DAYS_MALE, LEGACY_MALE_DAYS, DAYS_FEMALE, DAYS_MALE_CAL, DAYS_FEMALE_CAL, DAYS_FEMALE_PRENATAL, DAYS_EXTRA].forEach(set=>{
     set.forEach(d=> d.exercises.forEach(ex=>{
       if(!ex.vid) return;
       m[_shapeKey(ex.en)] = ex.vid;
@@ -398,7 +438,7 @@ const EX_GENERIC = {
 };
 const EX_SHAPE = (function(){
   const m = {};
-  [DAYS_PREVIEW, DAYS_MALE, LEGACY_MALE_DAYS, DAYS_FEMALE, DAYS_MALE_CAL, DAYS_FEMALE_CAL, DAYS_EXTRA].forEach(set=>{
+  [DAYS_PREVIEW, DAYS_MALE, LEGACY_MALE_DAYS, DAYS_FEMALE, DAYS_MALE_CAL, DAYS_FEMALE_CAL, DAYS_FEMALE_PRENATAL, DAYS_EXTRA].forEach(set=>{
     set.forEach(d=> d.exercises.forEach(ex=>{
       if(!ex.shape) return;
       const tags = ex.shape2 ? {shape:ex.shape, shape2:ex.shape2} : {shape:ex.shape};
@@ -440,6 +480,20 @@ const T = {
   male:["Male","رجالي"],
   female:["Female","نسائي"],
   styleGym:["Gym","جيم"], styleCal:["In-House / Bodyweight","منزلي / وزن الجسم"],
+  stylePrenatal:["Pregnancy","الحمل"],
+  prenatalWarn:["<b>Stop and call your doctor or midwife</b> if you have bleeding, leaking fluid, regular painful contractions, chest pain, dizziness, a headache, trouble breathing before you start, calf pain or swelling, or the baby is moving less. If it feels like an emergency, call your local emergency number.",
+    "<b>توقّفي واتصلي بطبيبكِ أو قابلتكِ</b> عند حدوث نزيف، أو نزول سائل، أو انقباضات منتظمة مؤلمة، أو ألم في الصدر، أو دوخة، أو صداع، أو ضيق في التنفّس قبل بدء التمرين، أو ألم أو تورّم في السمانة، أو إذا قلّت حركة الجنين. في الحالات الطارئة اتصلي برقم الطوارئ في بلدكِ."],
+  pnTitle:["Before you start","قبل أن تبدئي"],
+  pnBody:["This is a gentle home plan for a healthy pregnancy. It isn't medical advice. Check with your doctor or midwife first, even if you trained before you were pregnant.",
+    "هذه خطة منزلية خفيفة للحمل السليم، وليست نصيحة طبية. استشيري طبيبكِ أو قابلتكِ أولاً، حتى لو كنتِ تتمرنين قبل الحمل."],
+  pnAskLead:["Don't start without their OK if you have:","لا تبدئي بدون موافقتهما إذا كان لديكِ:"],
+  pnAsk1:["Bleeding, leaking fluid or signs of early labor","نزيف أو نزول سائل أو علامات ولادة مبكرة"],
+  pnAsk2:["High blood pressure or pre-eclampsia","ارتفاع ضغط الدم أو تسمّم الحمل"],
+  pnAsk3:["A low-lying placenta, a cervical stitch or a weak cervix","مشيمة منخفضة أو ربط عنق الرحم أو ضعف عنق الرحم"],
+  pnAsk4:["Twins or more, or a baby that is growing slowly","حمل بتوأم أو أكثر، أو بطء في نمو الجنين"],
+  pnAsk5:["Heart or lung disease, severe anemia, or diabetes that isn't controlled","مرض في القلب أو الرئة، أو فقر دم شديد، أو سكري غير منضبط"],
+  pnPrivate:["This choice stays on this device. Workouts you finish still sync to your account, without naming this plan.","يبقى هذا الاختيار على هذا الجهاز. التمارين التي تنهينها تتزامن مع حسابكِ دون ذكر اسم هذه الخطة."],
+  pnYes:["My doctor or midwife said it's OK","وافق طبيبي أو قابلتي على التمرين"],
   styleCalM:["Military calisthenics","كاليستنكس عسكري"],
   langBtn:["العربية","English"],
   // ---- top-right header / profile / notifications (header.js, profile.js, notifications.js) ----
@@ -578,6 +632,10 @@ const T = {
   warmup1:["<b>Cardio</b> — 5 min easy, until a light sweat.","<b>كارديو</b> — 5 دقائق خفيفة حتى تعرق قليلاً."],
   warmup2:["<b>Mobility</b> — 5–8 slow reps: arm circles and band pull-aparts on upper days; leg swings and bodyweight squats on lower days.","<b>تحريك المفاصل</b> — 5–8 تكرارات بطيئة: تدوير الذراعين وشد المطاط في أيام العلوي؛ أرجحة الساق وسكوات بوزن الجسم في أيام السفلي."],
   warmup3:["<b>Ramp-up sets</b> — first lift only: bar ×10, ~50% ×5, ~70% ×3, ~85% ×1.","<b>مجموعات تدرّج</b> — للتمرين الأول فقط: بار فارغ ×10، ~50% ×5، ~70% ×3، ~85% ×1."],
+  warmupSumP:["5 min easy walking · gentle mobility","5 دقائق مشي خفيف · تحريك لطيف للمفاصل"],
+  warmupP1:["<b>Walk</b> — 5 min at an easy pace, around the house is fine.","<b>مشي</b> — 5 دقائق بوتيرة مريحة، ويكفي داخل البيت."],
+  warmupP2:["<b>Loosen up</b> — 5–8 slow shoulder rolls, arm circles and ankle circles.","<b>تحريك المفاصل</b> — 5–8 مرات ببطء: تدوير الكتفين والذراعين والكاحلين."],
+  warmupP3:["<b>Get ready</b> — keep water close, stay cool, and have a sturdy chair or wall next to you.","<b>استعدّي</b> — ضعي الماء قربكِ، وتجنّبي الحر، وليكن بجانبكِ كرسي ثابت أو حائط."],
   warmup4:["<b>Go.</b> Isolation moves need just one light set first.","<b>ابدأ.</b> تمارين العزل تكفيها مجموعة خفيفة واحدة قبلها."],
   viewFront:["Front","أمام"], viewBack:["Back","خلف"],
   tileGo:["Go to {g} exercises","انتقل إلى تمارين {g}"],
@@ -736,6 +794,27 @@ const NOTES = {
     "<b>حسب مستواكِ:</b> ضغط على الركبتين أو على مقعد حتى تؤدّي 8 تكرارات نظيفة.",
     "<b>الخطوات:</b> 7–9 آلاف يومياً، مع 1–2 جلسة مشي سريع أسبوعياً.",
     "<b>بدون عقلة؟</b> نفّذي التجديف المقلوب تحت طاولة ثابتة."
+  ]},
+  female_prenatal:{ en:[
+    "<b>Week:</b> Legs & Hips · Upper Body & Posture · Core & Pelvic Floor, on non-consecutive days.",
+    "<b>Walk too:</b> build up to about 150 minutes of brisk walking a week. New to exercise? Start with 5–10 minutes a day.",
+    "<b>Effort:</b> you should be able to talk the whole time. Never hold your breath, and stop well before you're exhausted.",
+    "<b>Months 1–3:</b> tired or nauseous? Do one set, or rest. Don't get overheated.",
+    "<b>From month 4:</b> don't exercise lying flat on your back. This plan has no moves like that.",
+    "<b>Months 7–9:</b> your balance changes. Hold a chair or wall, use a smaller range, and take longer rests.",
+    "<b>Pelvic floor:</b> squeeze and lift as if holding in wind and urine, hold up to 10 seconds while breathing, then relax fully.",
+    "<b>Food:</b> pregnancy isn't the time for a weight-loss diet. Ask your doctor what to eat instead of following the app's calorie target.",
+    "<b>After birth:</b> this plan is for pregnancy only. Ask your doctor or midwife when to start again."
+  ], ar:[
+    "<b>الأسبوع:</b> الأرجل والورك · الجزء العلوي والقوام · البطن وقاع الحوض، في أيام غير متتالية.",
+    "<b>المشي أيضاً:</b> تدرّجي حتى نحو 150 دقيقة من المشي السريع أسبوعياً. مبتدئة؟ ابدئي بـ5–10 دقائق يومياً.",
+    "<b>الجهد:</b> يجب أن تستطيعي الكلام طوال التمرين. لا تحبسي نفسكِ أبداً، وتوقّفي قبل الإرهاق بوقت كافٍ.",
+    "<b>الأشهر 1–3:</b> متعبة أو تشعرين بالغثيان؟ اكتفي بمجموعة واحدة أو ارتاحي. تجنّبي السخونة الزائدة.",
+    "<b>من الشهر الرابع:</b> لا تتمرني وأنتِ مستلقية على ظهركِ. هذه الخطة خالية من هذه التمارين.",
+    "<b>الأشهر 7–9:</b> يتغيّر توازنكِ. استندي إلى كرسي أو حائط، وقلّلي مدى الحركة، وأطيلي الراحة.",
+    "<b>قاع الحوض:</b> شدّي وارفعي كأنكِ تمنعين خروج الريح والبول، واثبتي حتى 10 ثوانٍ مع التنفّس، ثم أرخي تماماً.",
+    "<b>الأكل:</b> الحمل ليس وقت حمية لإنقاص الوزن. اسألي طبيبكِ عمّا يناسبكِ بدل اتباع هدف السعرات في التطبيق.",
+    "<b>بعد الولادة:</b> هذه الخطة للحمل فقط. اسألي طبيبكِ أو قابلتكِ متى تعودين إلى التمرين."
   ]}
 };
 
@@ -1055,7 +1134,10 @@ window.GymMigrations.maleV3();
 
 // ---------------- PLAN + STYLE + LANG STATE ----------------
 let activePlan  = localStorage.getItem("gym_plan");                 // "male" | "female" | null (first run)
-let activeStyle = localStorage.getItem("gym_style") || "gym";       // "gym" | "cal"
+// "gym" | "cal" | "coach" | "prenatal" (female only). prenatal is never written to gym_style, which
+// syncs: it lives in gym_prenatal on this device, and gym_style keeps the program chosen before it.
+function syncedStyle(){ return localStorage.getItem("gym_style") || "gym"; }
+let activeStyle = localStorage.getItem("gym_prenatal") === "1" && activePlan === "female" ? "prenatal" : syncedStyle();
 let activeLang  = localStorage.getItem("gym_lang")  || "en";        // "en" | "ar"
 
 // Training split choice (gym_split, synced like the other prefs): days 0 = Classic (the plans
@@ -1112,6 +1194,7 @@ function pickDays(){
   if(sp) return sp.days;
   const fem = activePlan === "female";
   if(activeStyle === "cal") return fem ? DAYS_FEMALE_CAL : DAYS_MALE_CAL;
+  if(activeStyle === "prenatal" && fem) return DAYS_FEMALE_PRENATAL;
   return fem ? DAYS_FEMALE : DAYS_MALE;
 }
 let DAYS = pickDays();
@@ -1121,7 +1204,7 @@ let DAYS = pickDays();
 window.GymApp = window.GymApp || {};
 // Read-only views for the muscle-art specs (and the Plan tab's tile/close-up code).
 window.GymApp.muscleShapes = MUSCLE_SHAPES;
-window.GymApp.allDaySets = function(){ return [DAYS_PREVIEW, DAYS_MALE, LEGACY_MALE_DAYS, DAYS_FEMALE, DAYS_MALE_CAL, DAYS_FEMALE_CAL, DAYS_EXTRA]; };
+window.GymApp.allDaySets = function(){ return [DAYS_PREVIEW, DAYS_MALE, LEGACY_MALE_DAYS, DAYS_FEMALE, DAYS_MALE_CAL, DAYS_FEMALE_CAL, DAYS_FEMALE_PRENATAL, DAYS_EXTRA]; };
 // A day by id: the active plan, the legacy plan, or - for a split day from an earlier choice this
 // week (days/tools switched since) - rebuilt from its id, so its checks still count.
 function findDay(dayId){
@@ -1224,7 +1307,7 @@ function t(key){ const e = T[key]; return e ? (e[activeLang === "ar" ? 1 : 0]) :
 function exName(ex){ return activeLang === "ar" ? (AR_EX[ex.en] || ex.en) : ex.en; }
 function dayLabel(d){ return activeLang === "ar" ? (d.labelAr || AR_DAY[d.label] || d.label) : d.label; }
 function musLabel(d){ return activeLang === "ar" ? (d.musclesAr || AR_MUS[d.muscles] || d.muscles) : d.muscles; }
-function notesKey(){ return (activePlan === "female" ? "female" : "male") + "_" + (activeStyle === "cal" ? "cal" : "gym"); }
+function notesKey(){ if(activeStyle === "prenatal") return "female_prenatal"; return (activePlan === "female" ? "female" : "male") + "_" + (activeStyle === "cal" ? "cal" : "gym"); }
 function activeDayStoreKey(){ return "gym_active_day_" + (activePlan || "male") + "_" + activeStyle; }
 
 // ---------------- STATE ----------------
@@ -1242,7 +1325,7 @@ if(!DAYS.some(d=>d.id===activeDay)) activeDay = DAYS[0].id;
 // LOCAL_ONLY convention / gymauth_session, gymcoach_form, gymchat_history)
 // so it stays device-local and is never round-tripped through sync.
 (function applyDayRotation(){
-  const rotatable = (splitCache && DAYS === splitCache.plan.days) || DAYS === DAYS_MALE || DAYS === DAYS_FEMALE || DAYS === DAYS_MALE_CAL || DAYS === DAYS_FEMALE_CAL;
+  const rotatable = (splitCache && DAYS === splitCache.plan.days) || DAYS === DAYS_MALE || DAYS === DAYS_FEMALE || DAYS === DAYS_MALE_CAL || DAYS === DAYS_FEMALE_CAL || DAYS === DAYS_FEMALE_PRENATAL;
   if(!rotatable) return;
   const last = loadJSON("gymday_last_completed", null);
   if(!last || !last.dayId || last.date === todayStr()) return; // nothing to do, or completed today (not "the day after" yet)
@@ -1700,7 +1783,7 @@ function renderExercises(){
           <svg viewBox="0 0 24 24"><path d="M17 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
           ${t("save")}
         </button>
-        <button type="button" class="btn-sm swap" data-swap="${eid}"${anyTick ? " hidden" : ""}>
+        <button type="button" class="btn-sm swap" data-swap="${eid}"${anyTick || activeStyle === "prenatal" ? " hidden" : ""}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10.2l-2.6-2.6L16 3l5 5-5 5-1.4-1.4L17.2 9H7zm10 10H6.8l2.6 2.6L8 21l-5-5 5-5 1.4 1.4L6.8 15H17z"/></svg>
           ${t("swapBtn")}
         </button>
@@ -1876,8 +1959,72 @@ function renderAll(){
   updateProgress();
   updateSessionUI();
   renderNotes();
+  renderPrenatal();
   applyAnonUI();
   renderSplitPanel();
+}
+
+// The parts of the Plan and More screens that differ on the pregnancy plan: the always-visible
+// "stop and call" card, an easy warm-up instead of the lifting one (no video), and no split panel
+// (a tap there would move the user to a gym split).
+function renderPrenatal(){
+  const on = activeStyle === "prenatal" && !isAnonMode();
+  const warn = document.getElementById("prenatalWarn");
+  if(warn){ warn.hidden = !on; warn.innerHTML = on ? t("prenatalWarn") : ""; }
+  const split = document.getElementById("moreSplit");
+  if(split) split.hidden = on;
+  const sum = document.querySelector(".warmup-sum");
+  if(sum){ sum.dataset.i18n = on ? "warmupSumP" : "warmupSum"; sum.textContent = t(sum.dataset.i18n); }
+  document.querySelectorAll("#warmupSteps li").forEach((li, i)=>{
+    li.hidden = on && i > 2;
+    li.dataset.i18nHtml = (on && i < 3 ? "warmupP" : "warmup") + (i + 1);
+    li.innerHTML = t(li.dataset.i18nHtml);
+  });
+  const vid = document.getElementById("warmupVidBtn");
+  if(vid){
+    if(on && document.getElementById("warmupWrap").classList.contains("open")) vid.click(); // never leave it playing
+    vid.hidden = on;
+  }
+}
+
+// Shown every time the pregnancy plan is switched on: a later pregnancy needs its own OK.
+let prenatalSheet = null;
+function openPrenatalSheet(onYes){
+  if(prenatalSheet) return;
+  const opener = document.activeElement;
+  const el = prenatalSheet = document.createElement("div");
+  el.id = "prenatalSheet";
+  el.className = "syd m-ovl";
+  el.innerHTML = `<div class="syd-backdrop"></div>
+    <div class="syd-panel pn-panel m-ovl-card" role="dialog" aria-modal="true" aria-labelledby="pnTitle">
+      <h2 id="pnTitle" class="syd-title" tabindex="-1">${t("pnTitle")}</h2>
+      <p class="syd-body">${t("pnBody")}</p>
+      <p class="pn-lead">${t("pnAskLead")}</p>
+      <ul class="pn-list">${[1, 2, 3, 4, 5].map(n=>`<li>${t("pnAsk" + n)}</li>`).join("")}</ul>
+      <p class="pn-private">${t("pnPrivate")}</p>
+      <div class="syd-actions"><button type="button" class="syd-yes">${t("pnYes")}</button><button type="button" class="syd-no">${t("cancel")}</button></div>
+    </div>`;
+  const yes = el.querySelector(".syd-yes"), no = el.querySelector(".syd-no");
+  const onKey = (e)=>{
+    if(e.key === "Escape"){ e.stopPropagation(); close(); return; }
+    if(e.key !== "Tab") return;
+    if(e.shiftKey && document.activeElement !== no){ e.preventDefault(); no.focus(); }
+    else if(!e.shiftKey && document.activeElement === no){ e.preventDefault(); yes.focus(); }
+  };
+  function close(ok){
+    if(prenatalSheet !== el) return;
+    prenatalSheet = null;
+    document.removeEventListener("keydown", onKey, true);
+    GymMotion.hide(el, ()=> el.remove());
+    if(ok) onYes();
+    else if(opener && document.contains(opener)) opener.focus();
+  }
+  yes.onclick = ()=> close(true);
+  no.onclick = el.querySelector(".syd-backdrop").onclick = ()=> close(false);
+  document.body.appendChild(el);
+  GymMotion.show(el);
+  document.addEventListener("keydown", onKey, true);
+  el.querySelector(".syd-title").focus();
 }
 
 // Lock everything except the single preview day for signed-out users.
@@ -2688,7 +2835,11 @@ function applyLang(lang, persist){
 // ---------------- PLAN + STYLE ----------------
 function applyState(persist){
   if(activeStyle === "coach" && !loadJSON("gym_plans_custom", null)) activeStyle = "gym";
+  if(activeStyle === "prenatal" && activePlan !== "female") activeStyle = syncedStyle();
+  // device-only on purpose: no setPref / notifySync
+  if(activeStyle === "prenatal") localStorage.setItem("gym_prenatal", "1"); else localStorage.removeItem("gym_prenatal");
   ensureCoachStyleBtn();
+  document.querySelectorAll('[data-style-btn="prenatal"]').forEach(b=>{ b.hidden = activePlan !== "female"; });
   DAYS = pickDays();
   restSlot = null;
   animateCards = true;
@@ -2700,7 +2851,7 @@ function applyState(persist){
   document.querySelectorAll("[data-plan-btn]").forEach(b=> b.classList.toggle("on", b.dataset.planBtn === (activePlan || "male")));
   document.querySelectorAll("[data-style-btn]").forEach(b=> b.classList.toggle("on", b.dataset.styleBtn === activeStyle));
   if(persist && activePlan) setPref("gym_plan", activePlan);
-  if(persist) setPref("gym_style", activeStyle);
+  if(persist && activeStyle !== "prenatal") setPref("gym_style", activeStyle);
   renderAll();
 }
 
@@ -2906,10 +3057,12 @@ function ensureCoachStyleBtn(){
   }
 }
 
-function setStyle(style){
+function setStyle(style, cleared){
   if(isAnonMode()){ if(window.GymUI) window.GymUI.promptSignIn(); return; }
+  if(style === "prenatal" && activeStyle !== "prenatal" && !cleared){ openPrenatalSheet(()=> setStyle("prenatal", true)); return; }
   // A split belongs to the Gym program; the in-house and coach programs go back to Classic.
-  if(style !== "gym" && splitChoice.days) saveSplit({ days: 0 });
+  // The pregnancy plan leaves it alone: gym_split syncs, and it is there to go back to afterwards.
+  if(style !== "gym" && style !== "prenatal" && splitChoice.days) saveSplit({ days: 0 });
   activeStyle = style;
   applyState(true);
   if(window.GymUI) window.GymUI.navigate("plan");
@@ -2948,7 +3101,7 @@ function renderTitle(){
   }
   const planWord  = t(activePlan === "female" ? "female" : "male");
   // An active split replaces the program word: "4 days · Home" (Classic keeps Gym / In-House).
-  const styleWord = splitChoice.days
+  const styleWord = activeStyle === "prenatal" ? t("stylePrenatal") : splitChoice.days
     ? t("splitDaysN").replace("{n}", splitChoice.days).replace(" ", " ") + " · " + t(splitChoice.where === "home" ? "splitHome" : "splitGym")
     : t(activeStyle === "cal" ? calStyleKey() : "styleGym");
   const full = t("appTitle") + " · " + planWord + " · " + styleWord;
