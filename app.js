@@ -628,7 +628,7 @@ const T = {
   warmupTitle:["Warm-up","الإحماء"],
   warmupSum:["5 min cardio · mobility · ramp-up sets","5 دقائق كارديو · تحريك المفاصل · مجموعات تدرّج"],
   showSteps:["Show steps","عرض الخطوات"],
-  video:["Video","فيديو"], hideVideo:["Hide video","إخفاء الفيديو"], videoSoon:["Video coming soon","الفيديو قريباً"],
+  video:["Video","فيديو"], hideVideo:["Hide video","إخفاء الفيديو"], voiceOn:["Hear the steps","اسمع الخطوات"], voiceOff:["Stop the voice","إيقاف الصوت"], videoSoon:["Video coming soon","الفيديو قريباً"],
   warmup1:["<b>Cardio</b> — 5 min easy, until a light sweat.","<b>كارديو</b> — 5 دقائق خفيفة حتى تعرق قليلاً."],
   warmup2:["<b>Mobility</b> — 5–8 slow reps: arm circles and band pull-aparts on upper days; leg swings and bodyweight squats on lower days.","<b>تحريك المفاصل</b> — 5–8 تكرارات بطيئة: تدوير الذراعين وشد المطاط في أيام العلوي؛ أرجحة الساق وسكوات بوزن الجسم في أيام السفلي."],
   warmup3:["<b>Ramp-up sets</b> — first lift only: bar ×10, ~50% ×5, ~70% ×3, ~85% ×1.","<b>مجموعات تدرّج</b> — للتمرين الأول فقط: بار فارغ ×10، ~50% ×5، ~70% ×3، ~85% ×1."],
@@ -1454,17 +1454,50 @@ const OWN_CLIPS = {
   "wD1M-f69Yy8": "push-up",
   "fWW5d1ZFhk4": "plank",
   "ufjvjxrGyFM": "reverse-lunge",
-  "ZQWL7omZh94": "barbell-curl"
+  "ZQWL7omZh94": "barbell-curl",
+  "bRCjBCtBGIo": "sumo-squat",
+  "k6tzKisR3NY": "seated-dumbbell-shoulder-press",
+  "tNUq6b5t11Q": "barbell-back-squat",
+  "zdip4iexlxg": "barbell-romanian-deadlift",
+  "9xGqgGFAtiM": "barbell-shrug",
+  "uODWo4YqbT8": "bulgarian-split-squat",
+  "Gf65Yy0-wGI": "dumbbell-bench-press",
+  "AjB-UXErljM": "arnold-press"
 };
 window.GymClip = (vid)=> Object.prototype.hasOwnProperty.call(OWN_CLIPS, vid) ? "clips/" + OWN_CLIPS[vid] : "";
+// Every clip also has two spoken versions, <name>-m.mp4 (man) and <name>-w.mp4 (woman). The voice
+// follows the plan. English only for now, so the Arabic app keeps the silent clip and no button.
+function voiceBtnHtml(clip){
+  if(activeLang !== "en") return "";
+  return `<button type="button" class="voice-btn" data-clip="${clip}" aria-pressed="false">${IC_VOICE}<span>${t("voiceOn")}</span></button>`;
+}
+function setClipVoice(btn, on){
+  const video = btn.parentElement.querySelector("video"), clip = btn.dataset.clip;
+  if(!video) return;
+  btn.setAttribute("aria-pressed", String(on));
+  btn.querySelector("span").textContent = t(on ? "voiceOff" : "voiceOn");
+  video.loop = !on;
+  video.muted = !on;
+  video.onended = on ? ()=> setClipVoice(btn, false) : null; // spoken once, then back to the silent loop
+  video.src = clip + (on ? (figureSex() === "female" ? "-w" : "-m") : "") + ".mp4";
+  const p = video.play();
+  if(p) p.catch(()=>{});
+}
+document.addEventListener("click", (e)=>{
+  const btn = e.target.closest && e.target.closest(".voice-btn");
+  if(!btn) return;
+  e.stopPropagation();
+  setClipVoice(btn, btn.getAttribute("aria-pressed") !== "true");
+}, true);
 // The player for one exercise video: our silent looping clip, or the YouTube embed.
 function playerHtml(vid, autoplay){
   const clip = window.GymClip(vid);
-  if(clip) return `<video src="${clip}.mp4" poster="${clip}.jpg" controls loop muted playsinline autoplay preload="metadata"></video>`;
+  if(clip) return `<video src="${clip}.mp4" poster="${clip}.jpg" controls loop muted playsinline autoplay preload="metadata"></video>${voiceBtnHtml(clip)}`;
   return `<iframe src="${GymUI.esc(ytEmbedSrc(vid,autoplay))}" allow="accelerometer; ${autoplay ? "autoplay; " : ""}encrypted-media; fullscreen; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
 }
 
 const IC_SAVE = '<svg viewBox="0 0 24 24"><path d="M17 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>';
+const IC_VOICE = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>';
 const IC_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 const IC_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
 function saveBtnInner(){ return IC_SAVE + " " + t("save"); }

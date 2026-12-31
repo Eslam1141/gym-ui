@@ -15,8 +15,8 @@ test.describe("Our own trainer clips", () => {
     await expect(page.locator("#modalFrame iframe")).toHaveCount(0);
     await page.evaluate(() => closeVideoModal());
     await expect(video).toHaveCount(0);
-    await page.evaluate(() => openVideoModal({ id: "mla_squat", en: "Barbell Back Squat", vid: "tNUq6b5t11Q" }));
-    await expect(page.locator("#modalFrame iframe")).toHaveAttribute("src", /youtube-nocookie\.com\/embed\/tNUq6b5t11Q/);
+    await page.evaluate(() => openVideoModal({ id: "pv_legpress", en: "Leg Press", vid: "nDh_BlnLCGc" }));
+    await expect(page.locator("#modalFrame iframe")).toHaveAttribute("src", /youtube-nocookie\.com\/embed\/nDh_BlnLCGc/);
     await context.close();
   });
 
@@ -27,7 +27,34 @@ test.describe("Our own trainer clips", () => {
       expect(vids).toContain(vid);
       expect(fs.existsSync(path.join(ROOT, "clips", name + ".mp4"))).toBe(true);
       expect(fs.existsSync(path.join(ROOT, "clips", name + ".jpg"))).toBe(true);
+      expect(fs.existsSync(path.join(ROOT, "clips", name + "-m.mp4"))).toBe(true);
+      expect(fs.existsSync(path.join(ROOT, "clips", name + "-w.mp4"))).toBe(true);
     }
+    await context.close();
+  });
+
+  test("the voice button plays the man's voice for men and the woman's for women, then goes back to the silent loop", async ({ browser }) => {
+    const { context, page } = await openApp(browser, { signedIn: true });
+    const video = page.locator("#modalFrame video"), btn = page.locator("#modalFrame .voice-btn");
+    const open = (plan, lang) => page.evaluate(([p, l]) => {
+      activePlan = p; activeLang = l;
+      openVideoModal({ id: "fla_goblet", en: "Goblet Squat", vid: "0OWbS1WiUGU" });
+    }, [plan, lang]);
+    for (const [plan, file] of [["male", "clips/goblet-squat-m.mp4"], ["female", "clips/goblet-squat-w.mp4"]]) {
+      await open(plan, "en");
+      await expect(video).toHaveJSProperty("muted", true);
+      await btn.click();
+      await expect(video).toHaveAttribute("src", file);
+      await expect(video).toHaveJSProperty("muted", false);
+      await expect(btn).toHaveText("Stop the voice");
+      await video.evaluate((v) => v.dispatchEvent(new Event("ended")));
+      await expect(video).toHaveAttribute("src", "clips/goblet-squat.mp4");
+      await expect(video).toHaveJSProperty("muted", true);
+      await page.evaluate(() => closeVideoModal());
+    }
+    await open("male", "ar");
+    await expect(video).toHaveCount(1);
+    await expect(btn).toHaveCount(0);
     await context.close();
   });
 });
