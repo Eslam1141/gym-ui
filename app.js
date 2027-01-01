@@ -628,7 +628,7 @@ const T = {
   warmupTitle:["Warm-up","الإحماء"],
   warmupSum:["5 min cardio · mobility · ramp-up sets","5 دقائق كارديو · تحريك المفاصل · مجموعات تدرّج"],
   showSteps:["Show steps","عرض الخطوات"],
-  video:["Video","فيديو"], hideVideo:["Hide video","إخفاء الفيديو"], videoSoon:["Video coming soon","الفيديو قريباً"],
+  video:["Video","فيديو"], hideVideo:["Hide video","إخفاء الفيديو"], voiceOn:["Hear the steps","اسمع الخطوات"], voiceOff:["Stop the voice","إيقاف الصوت"], videoSoon:["Video coming soon","الفيديو قريباً"],
   warmup1:["<b>Cardio</b> — 5 min easy, until a light sweat.","<b>كارديو</b> — 5 دقائق خفيفة حتى تعرق قليلاً."],
   warmup2:["<b>Mobility</b> — 5–8 slow reps: arm circles and band pull-aparts on upper days; leg swings and bodyweight squats on lower days.","<b>تحريك المفاصل</b> — 5–8 تكرارات بطيئة: تدوير الذراعين وشد المطاط في أيام العلوي؛ أرجحة الساق وسكوات بوزن الجسم في أيام السفلي."],
   warmup3:["<b>Ramp-up sets</b> — first lift only: bar ×10, ~50% ×5, ~70% ×3, ~85% ×1.","<b>مجموعات تدرّج</b> — للتمرين الأول فقط: بار فارغ ×10، ~50% ×5، ~70% ×3، ~85% ×1."],
@@ -1439,13 +1439,76 @@ function ytEmbedSrc(vid, autoplay){
   return `https://www.youtube-nocookie.com/embed/${vid}?rel=0&modestbranding=1&playsinline=1${autoplay ? '&autoplay=1' : ''}`;
 }
 
+// Our own trainer clips (clips/<name>.mp4 + .jpg poster), keyed by the exercise's
+// `vid`, so plans, swaps, the builder and AI-coach plans all pick them up. A move
+// with no entry here still plays its YouTube video.
+const OWN_CLIPS = {
+  "0OWbS1WiUGU": "goblet-squat",
+  "3fl7uYmiMVw": "bodyweight-squat",
+  "B30JglFGx8Y": "standing-calf-raise",
+  "Kl3LEzQ5Zqs": "dumbbell-lateral-raise",
+  "K9LiwcGuqA0": "hammer-curl",
+  "hu3jRvTc_po": "dumbbell-romanian-deadlift",
+  "YXL_f378hLM": "dumbbell-reverse-lunge",
+  "12m6GW59LvQ": "dumbbell-glute-bridge",
+  "wD1M-f69Yy8": "push-up",
+  "fWW5d1ZFhk4": "plank",
+  "ufjvjxrGyFM": "reverse-lunge",
+  "ZQWL7omZh94": "barbell-curl",
+  "bRCjBCtBGIo": "sumo-squat",
+  "k6tzKisR3NY": "seated-dumbbell-shoulder-press",
+  "tNUq6b5t11Q": "barbell-back-squat",
+  "zdip4iexlxg": "barbell-romanian-deadlift",
+  "9xGqgGFAtiM": "barbell-shrug",
+  "uODWo4YqbT8": "bulgarian-split-squat",
+  "Gf65Yy0-wGI": "dumbbell-bench-press",
+  "AjB-UXErljM": "arnold-press",
+  "jrSWj0huh5o": "lying-leg-raise",
+  "1Yp1GwqvQVA": "bird-dog",
+  "XcYtWYMz39w": "dead-bug",
+  "PPTj-MW2tcs": "diamond-push-up",
+  "uexOGyxLr7E": "superman"
+};
+window.GymClip = (vid)=> Object.prototype.hasOwnProperty.call(OWN_CLIPS, vid) ? "clips/" + OWN_CLIPS[vid] : "";
+// Every clip also has two spoken versions, <name>-m.mp4 (man) and <name>-w.mp4 (woman). The voice
+// follows the plan. English only for now, so the Arabic app keeps the silent clip and no button.
+function voiceBtnHtml(clip){
+  if(activeLang !== "en") return "";
+  return `<button type="button" class="voice-btn" data-clip="${clip}" aria-pressed="false">${IC_VOICE}<span>${t("voiceOn")}</span></button>`;
+}
+function setClipVoice(btn, on){
+  const video = btn.parentElement.querySelector("video"), clip = btn.dataset.clip;
+  if(!video) return;
+  btn.setAttribute("aria-pressed", String(on));
+  btn.querySelector("span").textContent = t(on ? "voiceOff" : "voiceOn");
+  video.loop = !on;
+  video.muted = !on;
+  video.onended = on ? ()=> setClipVoice(btn, false) : null; // spoken once, then back to the silent loop
+  video.src = clip + (on ? (figureSex() === "female" ? "-w" : "-m") : "") + ".mp4";
+  const p = video.play();
+  if(p) p.catch(()=>{});
+}
+document.addEventListener("click", (e)=>{
+  const btn = e.target.closest && e.target.closest(".voice-btn");
+  if(!btn) return;
+  e.stopPropagation();
+  setClipVoice(btn, btn.getAttribute("aria-pressed") !== "true");
+}, true);
+// The player for one exercise video: our silent looping clip, or the YouTube embed.
+function playerHtml(vid, autoplay){
+  const clip = window.GymClip(vid);
+  if(clip) return `<video src="${clip}.mp4" poster="${clip}.jpg" controls loop muted playsinline autoplay preload="metadata"></video>${voiceBtnHtml(clip)}`;
+  return `<iframe src="${GymUI.esc(ytEmbedSrc(vid,autoplay))}" allow="accelerometer; ${autoplay ? "autoplay; " : ""}encrypted-media; fullscreen; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+}
+
 const IC_SAVE = '<svg viewBox="0 0 24 24"><path d="M17 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>';
+const IC_VOICE = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>';
 const IC_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 const IC_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
 function saveBtnInner(){ return IC_SAVE + " " + t("save"); }
 function videoBtnInner(open){ return IC_PLAY + " " + (open ? t("hideVideo") : t("video")); }
 function videoFrameInner(ex){
-  return `<iframe src="${GymUI.esc(ytEmbedSrc(ex.vid,false))}" allow="accelerometer; encrypted-media; fullscreen; gyroscope; picture-in-picture" allowfullscreen></iframe>
+  return `${playerHtml(ex.vid,false)}
           <button class="expand-btn" data-expand="${GymUI.esc(ex.id)}" aria-label="Fullscreen">
             <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7zm-2-4h2V7h3V5H5zm12 7h-3v2h5v-5h-2zM14 5v2h3v3h2V5z"/></svg>
           </button>`;
@@ -2113,7 +2176,7 @@ function openVideoModal(ex){
   // never leave a second player running underneath
   if(openVideoId){ closeInlineVideo(openVideoId); openVideoId = null; }
   modalTitle.textContent = exName(ex);
-  modalFrame.innerHTML = `<iframe src="${GymUI.esc(ytEmbedSrc(ex.vid,true))}" allow="accelerometer; autoplay; encrypted-media; fullscreen; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+  modalFrame.innerHTML = playerHtml(ex.vid,true);
   videoModal.classList.add("show");   // .show only hides the top bar (styles.css); GymMotion drives the visibility
   videoModalReturn = document.activeElement;
   GymMotion.show(videoModal);
@@ -2765,7 +2828,7 @@ if(warmupBtn){
     else GymMotion.collapse(wrap, ()=>wrap.classList.remove("open"));
     warmupBtn.classList.toggle("on", open);
     frame.innerHTML = open
-      ? `<iframe src="${ytEmbedSrc('gDSRFzs6k_s', false)}" allow="accelerometer; encrypted-media; fullscreen; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+      ? playerHtml("gDSRFzs6k_s", false)
       : "";
     warmupBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> ${open ? t('hideVideo') : t('video')}`;
   };
