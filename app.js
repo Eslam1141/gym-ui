@@ -1462,7 +1462,12 @@ const OWN_CLIPS = {
   "9xGqgGFAtiM": "barbell-shrug",
   "uODWo4YqbT8": "bulgarian-split-squat",
   "Gf65Yy0-wGI": "dumbbell-bench-press",
-  "AjB-UXErljM": "arnold-press"
+  "AjB-UXErljM": "arnold-press",
+  "jrSWj0huh5o": "lying-leg-raise",
+  "1Yp1GwqvQVA": "bird-dog",
+  "XcYtWYMz39w": "dead-bug",
+  "PPTj-MW2tcs": "diamond-push-up",
+  "uexOGyxLr7E": "superman"
 };
 window.GymClip = (vid)=> Object.prototype.hasOwnProperty.call(OWN_CLIPS, vid) ? "clips/" + OWN_CLIPS[vid] : "";
 // Every clip also has two spoken versions, <name>-m.mp4 (man) and <name>-w.mp4 (woman). The voice
